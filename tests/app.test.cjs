@@ -122,6 +122,10 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   assert.match(home, /Explora tu expediente/);
   assert.equal((home.match(/data-parking-doc=/g)||[]).length,3);
   assert.match(home, /¿El parqueadero está incluido\?/);
+  assert.match(home, /Antes de elegir/);
+  const parkingPlan = vm.runInContext('parkingDocument(1)', context);
+  assert.match(parkingPlan, /P-18 es el número de un puesto/);
+  assert.ok(parkingPlan.indexOf('parking-guide') < parkingPlan.indexOf('data-parking-line'));
   assert.ok(home.indexOf('dossier-field-notes') < home.indexOf('parking-challenge'));
   assert.equal((home.match(/data-walk-answer=/g)||[]).length,2);
   assert.match(home, /id="walk-feedback" hidden/);

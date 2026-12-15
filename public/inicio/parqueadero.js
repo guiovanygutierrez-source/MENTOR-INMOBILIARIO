@@ -1,17 +1,17 @@
 'use strict';
 
 const PARKING_EVIDENCE = [
- {name:'Aviso del vendedor', tag:'Ficha comercial · Apartamento 402', lines:[
+ {name:'Aviso del vendedor', title:'Lo que ofrece el vendedor', tag:'Anuncio de venta', guide:'Este aviso es lo que el vendedor promete. Fíjate si nombra un puesto específico o solo dice que hay uno incluido.', lines:[
   ['74 m² anunciados · Piso 4.','El metraje no identifica qué se incluye en la venta.'],
   ['Parqueadero incluido en el precio.','El aviso repite la promesa, pero no identifica el cupo ni demuestra que esté incluido.'],
   ['Visitas con cita previa.','Esta línea solo habla de cómo agendar una visita.']
  ]},
- {name:'Plano de sótano', tag:'Esquema de ubicación · Sótano 1', lines:[
-  ['P-18: junto a la escalera norte.','El plano ubica el P-18, pero no dice si va con el apartamento 402.'],
+ {name:'Plano del sótano', title:'Dónde queda cada puesto', tag:'Mapa del primer sótano', guide:'P-18 es el número de un puesto. El plano te ayuda a encontrarlo en el edificio. Ahora pregúntate: ¿alguna línea dice que ese puesto se vende con el apartamento 402?', lines:[
+  ['P-18: junto a la escalera norte.','El plano te dice dónde queda el P-18, al lado de la escalera. No dice si el vendedor te lo entrega al comprar el apartamento 402. Revisa otro documento.'],
   ['P-19: junto al cuarto técnico.','El plano ubica otro cupo. No demuestra qué incluye la venta.'],
   ['Franja rayada: circulación común.','La circulación no identifica ningún cupo incluido en la venta.']
  ]},
- {name:'Borrador de escritura', tag:'Extracto de práctica · Sin firmar', lines:[
+ {name:'Borrador de escritura', title:'Qué incluye la venta', tag:'Documento de práctica · Sin firmar', guide:'Este es un borrador: muestra lo que se quiere dejar por escrito. Busca una frase que nombre tanto el apartamento como el puesto de parqueo.', lines:[
   ['Unidad principal: apartamento 402.','Esta línea identifica el apartamento, pero no menciona el parqueadero.'],
   ['La venta del apto. 402 incluye el parqueadero privado P-18.','Encontraste el renglón: vincula el P-18 con la venta del apartamento 402. Es un borrador, no prueba definitiva. Pide la versión final y contrasta el número y su identificación con los documentos del inmueble.',true],
   ['Entrega del apartamento: por acordar.','La entrega no aclara si el parqueadero está incluido.']
@@ -19,8 +19,9 @@ const PARKING_EVIDENCE = [
 ];
 
 function parkingDocument(index) {
- const {name,tag,lines}=PARKING_EVIDENCE[index];
- return `<div class="parking-paper-head"><p>${tag}</p><h3>${name}</h3></div>
+ const {title,tag,guide,lines}=PARKING_EVIDENCE[index];
+ return `<div class="parking-paper-head"><p>${tag}</p><h3>${title}</h3></div>
+ <p class="parking-guide"><strong>Antes de elegir</strong> <span>${guide}</span></p>
  <ol>${lines.map(([line],i)=>`<li><button type="button" data-parking-line="${i}" aria-pressed="false"><span class="parking-line-n" aria-hidden="true">0${i+1}</span><span>${line}</span></button></li>`).join('')}</ol>`;
 }
 
@@ -33,8 +34,8 @@ function parkingChallenge() {
     <span class="parking-summary-action"><span class="parking-show">Abrir reto</span><span class="parking-hide">Cerrar reto</span><span aria-hidden="true">↓</span></span>
    </summary>
    <div class="parking-body">
-    <blockquote><span class="parking-kicker">LO QUE DICE EL ANUNCIO</span><p>«Apartamento 402. Parqueadero incluido».</p></blockquote>
-    <p class="parking-instruction">Abre un documento y toca el renglón que mejor conecta un parqueadero concreto con esta venta.</p>
+    <blockquote><span class="parking-kicker">ESTÁS EN LA VISITA</span><p>Estás visitando el apartamento 402. El vendedor baja contigo al sótano, señala el puesto P-18 y te dice: «Listo, este es el parqueadero que viene con el apartamento».</p></blockquote>
+    <p class="parking-instruction"><strong>Tu tarea:</strong> comprueba lo que te dijo. Abre un documento, lee la pista y toca la frase que indique si te venden el P-18 junto con el apartamento 402.</p>
     <div class="parking-switch" role="group" aria-label="Documentos del caso">
      ${PARKING_EVIDENCE.map(({name},i)=>`<button type="button" aria-controls="parking-paper" aria-pressed="${i===0}" data-parking-doc="${i}"><span aria-hidden="true">0${i+1}</span>${name}</button>`).join('')}
     </div>
