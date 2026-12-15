@@ -108,7 +108,7 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync('core.js', 'utf8'), context);
-  const source = fs.readFileSync('lecciones-ampliadas.js', 'utf8') + '\n' + fs.readFileSync('academic-review.js', 'utf8') + '\n' + fs.readFileSync('academic-practice.js', 'utf8') + '\n' + fs.readFileSync('olivo-first-look.js', 'utf8') + '\n' + fs.readFileSync('dashboard-atlas.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/recorrido.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/parqueadero.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/edificio.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/ruta-estudio.js', 'utf8') + '\n' + fs.readFileSync('features.js', 'utf8') + '\n' + fs.readFileSync('videos-modulos.js', 'utf8') + '\n' + fs.readFileSync('mentor-engine.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/herramientas-estudio.js', 'utf8') + '\n' + fs.readFileSync('public/interior/glosario.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/mentor-desk.js', 'utf8') + '\n' + fs.readFileSync('app.js', 'utf8') + '\n;globalThis.__spec={render,routePage,lessonPage,academicLessonQuestions,glossaryMatches,mentorReply,sendMentorQuestion,mentorContainsSensitiveData,getMentorResponse:()=>latestMentorResponse,analyzeMentorScenario:(type,input)=>MentorAssistant.analyzeScenario(type,input),glossaryPage,mentorPage,renderActiveTool,personalizedPlan,loanTable,propertyTable,achievementsPanel,activityPanel,number,parseCOP,formatCOPExample,field,buyScenarioSuggestion,calcBuy,getState:()=>state,setHash:x=>location.hash=x,setTool:x=>activeTool=x,modules:MODULES,extras:LESSON_EXTRAS,createLearningBackup,validateLearningBackup,restoreLearningBackup};';
+  const source = fs.readFileSync('lecciones-ampliadas.js', 'utf8') + '\n' + fs.readFileSync('academic-review.js', 'utf8') + '\n' + fs.readFileSync('academic-practice.js', 'utf8') + '\n' + fs.readFileSync('olivo-first-look.js', 'utf8') + '\n' + fs.readFileSync('dashboard-atlas.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/recorrido.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/parqueadero.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/edificio.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/ruta-estudio.js', 'utf8') + '\n' + fs.readFileSync('features.js', 'utf8') + '\n' + fs.readFileSync('videos-modulos.js', 'utf8') + '\n' + fs.readFileSync('mentor-engine.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/herramientas-estudio.js', 'utf8') + '\n' + fs.readFileSync('public/interior/glosario.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/mentor-desk.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/compra-viva.js', 'utf8') + '\n' + fs.readFileSync('app.js', 'utf8') + '\n;globalThis.__spec={render,routePage,lessonPage,academicLessonQuestions,glossaryMatches,mentorReply,sendMentorQuestion,mentorContainsSensitiveData,getMentorResponse:()=>latestMentorResponse,analyzeMentorScenario:(type,input)=>MentorAssistant.analyzeScenario(type,input),glossaryPage,mentorPage,renderActiveTool,personalizedPlan,loanTable,propertyTable,achievementsPanel,activityPanel,number,parseCOP,formatCOPExample,field,buyScenarioSuggestion,calcBuy,getState:()=>state,setHash:x=>location.hash=x,setTool:x=>activeTool=x,modules:MODULES,extras:LESSON_EXTRAS,createLearningBackup,validateLearningBackup,restoreLearningBackup};';
   vm.runInContext(source, context);
   const api = context.__spec;
   assert.match(el('#page-content').innerHTML, /TU SIGUIENTE PASO/);
@@ -152,6 +152,13 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   assert.equal((home.match(/class="home-plan"/g) || []).length, 1);
   assert.doesNotMatch(home, /data-three-scene="home"/);
 
+  const sampleBuy=vm.runInContext('buy3Result(280,"base")', context);
+  assert.equal(sampleBuy.gap,14400000);
+  assert.equal(sampleBuy.reserve,10000000);
+  assert.ok(sampleBuy.base>sampleBuy.hard);
+  assert.ok(vm.runInContext('buy3Result(360,"adverso").margin',context)<0);
+  assert.notEqual(vm.runInContext('buy3ModelMarkup(.61,.56)',context),vm.runInContext('buy3ModelMarkup(.23,.77)',context));
+  assert.match(vm.runInContext('buyingStudioMarkup()',context),/buy3-budget" id="buy3-budget" hidden/);
   const routeMarkup = api.routePage();
   assert.match(routeMarkup, /Proyecto final/);
   assert.equal((routeMarkup.match(/data-route-phase=/g)||[]).length,3);
