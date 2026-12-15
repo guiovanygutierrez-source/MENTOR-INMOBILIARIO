@@ -58,7 +58,7 @@ export default function GuidedVisit({active,onSelect}){
       {done.includes(item.id)&&active<2&&<button type="button" className="button button-outline" onClick={()=>onSelect(active+1)}>Siguiente parada →</button>}
     </form>
     <details className="guided-visit-record">
-      <summary>Mi ficha de visita <span>{done.length}/3</span></summary>
+      <summary>Verificaciones de la visita <span>{done.length}/3</span></summary>
       {!done.length?<p>Al comprobar una decisión, aparecerá aquí la evidencia que debes llevar al expediente.</p>:
         <div className="guided-visit-entries">{CASE.filter(entry=>done.includes(entry.id)).map(entry=><section key={entry.id} aria-label={entry.title}>
           <h4>{entry.title}</h4><dl><dt>Observé</dt><dd>{entry.record[0]}</dd><dt>Supongo o me informaron</dt><dd>{entry.record[1]}</dd><dt>Falta verificar</dt><dd>{entry.record[2]}</dd></dl>

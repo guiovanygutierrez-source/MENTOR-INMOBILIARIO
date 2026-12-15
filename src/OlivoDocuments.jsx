@@ -48,7 +48,7 @@ export default function OlivoDocuments(){
   }
   return <div className="olivo-document-work">
     <details className="guided-visit-record olivo-handoff" open>
-      <summary>Ficha que traes del módulo 6 <span>{visit.length}/3</span></summary>
+      <summary>Verificaciones del módulo 6 <span>{visit.length}/3</span></summary>
       {visit.length===0?<p>No hay verificaciones guardadas en este navegador. Puedes practicar aquí con las evidencias del caso simulado.</p>:
         <ul>{visit.includes('area')&&<li>Metraje: en la visita quedó pendiente confirmar qué incluyen los 78 m².</li>}{visit.includes('luz')&&<li>Ventanal: la luz de una foto no demuestra el comportamiento a otras horas.</li>}{visit.includes('piso')&&<li>Piso: la reparación informada sigue pendiente de respaldo.</li>}</ul>}
     </details>

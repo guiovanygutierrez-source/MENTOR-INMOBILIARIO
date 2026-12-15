@@ -1,5 +1,22 @@
 /* Practice and self-check are intentionally separate from course quiz grades. */
 const ACADEMIC_QUIZ_VERSION = 'academic-review-v1';
+const ACADEMIC_QUIZ_FACTS = {
+  1:['El hogar busca dos habitaciones utilizables y un trayecto máximo de 35 minutos al trabajo. Solo tiene el anuncio de Olivo.'],
+  2:['Anuncio A: $270 M y 68 m² privados; B: $287 M y 70 m² privados.','Anuncio C: $260 M y 65 m² privados; D: $275 M y 70 m² sin tipo de área indicado.'],
+  3:['Cierre: $60 M de ahorros, $56 M de cuota inicial, $8,4 M de costos y $10 M de reserva mínima.','Mes base: ingreso $8 M, gastos y deudas $3,2 M, cuota $2.440.916 y otros costos de vivienda $0,5 M.','Mes adverso: ingreso $7 M y otros costos de vivienda $0,8 M. Cuota, gastos y deudas no cambian.'],
+  4:['Olivo es usado y su vendedor dice que es VIS sin aportar soporte. Lirio está sobre planos y su folleto dice VIP.'],
+  5:['El cierre con reserva tiene un faltante de $14,4 M. Se dice que hay $15 M preasignados, pero no hay soporte ni fecha de giro.'],
+  6:['El anuncio no aclara el metraje. El vendedor afirma que reparó parte del piso y la imagen no permite verificar el trabajo.'],
+  7:['La unidad de Olivo es la 402. El extracto entregado identifica la 204, en la misma torre.'],
+  8:['Apartamento: precio $280 M, canon supuesto $2 M por mes, costos fijos $450.000 al mes y cuota de deuda con seguro de $1,25 M al mes.','Compara un año con 1 mes vacío y otro con 3 meses vacíos.'],
+  9:['Olivo se anuncia por $280 M. Aún falta aclarar área, parqueadero y reparación. Un asesor pide transferir un anticipo a un tercero.'],
+  10:['Cierre: ahorro $60 M, cuota inicial $56 M, costos $8,4 M y reserva mínima $10 M.','Aún falta aclarar el metraje, el parqueadero y la reparación informada. La cuota viene de una simulación.']
+};
+function academicQuizFactsMarkup(id){
+  const facts=ACADEMIC_QUIZ_FACTS[id];
+  if(!facts?.length)return '';
+  return `<div class="academic-quiz-context"><strong>Datos del caso ficticio</strong><ul>${facts.map(fact=>`<li>${esc(fact)}</li>`).join('')}</ul></div>`;
+}
 const OLIVO_PRACTICE = {
   6: {
     titulo:'De la visita a una decisión',
@@ -115,8 +132,8 @@ function academicPracticeMarkup(id){
   const verified=activity.pasos.filter(step=>step.opciones.some(option=>option.correcta&&option.id===entry.answers[step.id])).length;
   const count=activity.pasos.length;
   return `<section class="lesson-block academic-work" id="practica-academica" aria-labelledby="practica-academica-title">
-    <p class="apartment-tour-index">PRÁCTICA GUIADA · NO CAMBIA TU NOTA</p>
-    <h2 id="practica-academica-title">${esc(activity.titulo)}</h2><p>${esc(activity.intro)}</p>
+    <p class="apartment-tour-index">PRÁCTICA GUIADA · SIN NOTA</p>
+    <h2 id="practica-academica-title">${esc(activity.titulo)}</h2><p><strong>Elige una opción y revisa la explicación.</strong> Puedes volver a intentarlo sin afectar el avance del módulo.</p><p>${esc(activity.intro)}</p>
     ${id===9?academicHandoffMarkup(9):''}
     <p class="academic-meta" data-academic-verified aria-live="polite">${verified} de ${count} decisiones comprobadas</p>
     ${activity.pasos.map((step,index)=>{const attempted=entry.answers[step.id],selected=step.opciones.find(x=>x.id===attempted);return `<form class="academic-step" data-academic-step="${esc(step.id)}" data-academic-module="${id}">
@@ -124,11 +141,36 @@ function academicPracticeMarkup(id){
       ${step.opciones.map(option=>`<label class="quiz-option"><input type="radio" name="academic-choice" value="${esc(option.id)}" ${attempted===option.id?'checked':''} required><span>${esc(option.texto)}</span></label>`).join('')}</fieldset>
       <button class="button button-secondary button-small" type="submit">Comprobar decisión</button>
       <div class="academic-feedback" data-academic-feedback role="status">${selected?academicOptionFeedback(selected):''}</div></form>`}).join('')}
-    ${activity.entregable?`<form class="academic-draft" data-academic-draft="${id}"><h3>${esc(activity.entregable.titulo)}</h3>
-      ${activity.entregable.campos.map(field=>`<label class="academic-field"><span>${esc(field.etiqueta)}</span><textarea name="${esc(field.id)}" maxlength="${ACADEMIC_DRAFT_LIMIT}" placeholder="${esc(field.placeholder||'')}">${esc(entry.draft[field.id]||'')}</textarea></label>`).join('')}
-      <p class="tool-disclaimer">Usa datos ficticios. No incluyas nombres, documentos, números de cuenta ni direcciones reales. Se guarda en este navegador.</p>
-      <button type="submit" class="button button-outline button-small">Guardar borrador</button><p data-academic-draft-status role="status"></p>
-    </form>`:''}</section>`;
+    </section>`;
+}
+function academicFichaMarkup(id){
+  const activity=academicPracticeFor(id);
+  if(!activity?.entregable)return '';
+  const entry=academicEntry(id), hasDraft=Object.values(entry.draft).some(Boolean);
+  return `<details class="lesson-block academic-work academic-disclosure academic-ficha" id="ficha-olivo">
+    <summary><strong>Ficha para el expediente</strong><span>Opcional<span data-academic-ficha-state>${hasDraft?' · Guardada':''}</span></span></summary>
+    <div class="academic-disclosure-body">
+      <form class="academic-draft" data-academic-draft="${id}">
+        <h3>${esc(activity.entregable.titulo)}</h3>
+        <p>Escribe frases breves sobre el caso ficticio. Podrás consultarlas al preparar tu expediente. La ficha no se califica.</p>
+        ${activity.entregable.campos.map(field=>{const hint='ficha-'+id+'-'+field.id;return `<label class="academic-field"><span id="${esc(hint)}-titulo">${esc(field.etiqueta)}</span><textarea name="${esc(field.id)}" maxlength="${ACADEMIC_DRAFT_LIMIT}" aria-labelledby="${esc(hint)}-titulo" ${field.placeholder?`aria-describedby="${esc(hint)}-ejemplo"`:''}>${esc(entry.draft[field.id]||'')}</textarea>${field.placeholder?`<small id="${esc(hint)}-ejemplo">${/^ej(?:emplo)?[.:\s]/i.test(field.placeholder)?'':'Ejemplo: '}${esc(field.placeholder)}</small>`:''}</label>`}).join('')}
+        <p class="tool-disclaimer">Se guarda en este navegador. No ingreses nombres, documentos ni direcciones reales.</p>
+        <button type="submit" class="button button-outline button-small">Guardar ficha</button><p data-academic-draft-status role="status"></p>
+      </form>
+    </div>
+  </details>`;
+}
+function academicLessonFlowMarkup(id){
+  if(id===10)return `<nav class="academic-lesson-flow" aria-label="Cómo terminar la ruta"><ul>
+    <li><a href="#lesson-quiz" data-scroll-academic><strong>Evaluación final</strong><small>2 preguntas con nota</small></a></li>
+    <li><a href="#expediente-olivo" data-scroll-academic><strong>Proyecto final</strong><small>Expediente aparte</small></a></li>
+  </ul></nav>`;
+  const activity=academicPracticeFor(id);
+  return `<nav class="academic-lesson-flow" aria-label="Actividades de esta lección"><ul>
+    ${activity?`<li><a href="#practica-academica" data-scroll-academic><strong>Práctica guiada</strong><small>Sin nota</small></a></li>`:''}
+    ${activity?.entregable?`<li><a href="#ficha-olivo" data-scroll-academic><strong>Ficha para el expediente</strong><small>Opcional</small></a></li>`:''}
+    <li><a href="#lesson-quiz" data-scroll-academic><strong>Evaluación del módulo</strong><small>2 preguntas con nota</small></a></li>
+  </ul></nav>`;
 }
 function academicOptionFeedback(option){
   return `<p><strong>${option.correcta?'Criterio comprobado.':'Inténtalo otra vez.'}</strong> ${esc(option.feedback)}</p>`;
@@ -156,7 +198,10 @@ function handleAcademicPracticeSubmit(event){
     const entry=academicEntry(id);
     entry.draft=Object.fromEntries(activity.entregable.campos.map(field=>[field.id,String(values.get(field.id)||'').trim().slice(0,ACADEMIC_DRAFT_LIMIT)]));
     const saved=saveAcademicLocal(), target=form.querySelector('[data-academic-draft-status]');
-    if(target)target.textContent=saved?'Borrador guardado en este navegador.':'Borrador disponible durante esta sesión; no se pudo guardar en el navegador.';
+    const hasDraft=Object.values(entry.draft).some(Boolean);
+    if(target)target.textContent=saved?(hasDraft?'Ficha guardada en este navegador. No cambia tu nota.':'La ficha está vacía.'):'La ficha queda disponible en esta sesión; no se pudo guardar en el navegador.';
+    const label=form.closest('.academic-ficha')?.querySelector('[data-academic-ficha-state]');
+    if(label)label.textContent=saved&&hasDraft?' · Guardada':'';
   }else if(form.id==='olivo-capstone-form'){
     event.preventDefault();saveOlivoCapstone(form);
   }
@@ -193,7 +238,7 @@ function olivoCapstoneMarkup(){
   const draft=academicEntry(10).draft, evidence=academicOlivoHandoff();
   const prior=Object.values(draft).some(Boolean);
   return `<section class="lesson-block academic-work" id="expediente-olivo" aria-labelledby="olivo-capstone-title">
-    <p class="apartment-tour-index">PROYECTO FINAL · CASO FICTICIO EN COP</p><h2 id="olivo-capstone-title">Expediente de decisión: apartamento Olivo</h2><p>El cuestionario y el expediente se revisan por separado. Un buen expediente puede concluir que conviene esperar.</p>
+    <p class="apartment-tour-index">PROYECTO FINAL · CASO FICTICIO EN COP</p><h2 id="olivo-capstone-title">Expediente de decisión: apartamento Olivo</h2><p>Este es el proyecto final, no una pregunta de la evaluación. Completa el caso ficticio y revisa tu borrador con los criterios. Puedes concluir que conviene esperar.</p>
     <details class="guided-visit-record"><summary>Retoma la evidencia de práctica de Olivo</summary><p>En este navegador: ${evidence.visit.length}/3 verificaciones de visita y ${evidence.documents.length}/3 discrepancias documentales revisadas. Son decisiones de práctica, no pruebas sobre un inmueble real. Puedes completar el proyecto aun sin fichas anteriores.</p><ul><li>El anuncio dice 78 m² sin indicar la base; el extracto didáctico dice 68 m² privados.</li><li>La reparación del piso fue informada; sigue pendiente de respaldo. El parqueadero se anuncia como privado; aún no se verificó qué derecho se incluye.</li></ul><p><a class="source-link" href="#leccion/6">Repasar visita</a> · <a class="source-link" href="#leccion/7">Repasar documentos</a></p></details>
     ${academicHandoffMarkup(10)}
     <div class="academic-evidence"><h3>Ficha para hacer el cálculo</h3><p>Precio anunciado: $280 millones. Ahorros: $60 millones; inicial: $56 millones; cierre estimado: $8,4 millones; reserva mínima: $10 millones. El escenario simulado en pesos ($224 millones a 20 años y 12,5 % EA) toma una cuota de $2.440.916 sin seguros. Ingresos netos: $8 millones al mes; otros gastos y deudas: $3,2 millones; costos recurrentes de vivienda: $500.000, no duplicados en la cuota ni en otros gastos. En el escenario adverso los ingresos bajan a $7 millones y los costos de vivienda suben a $800.000; cuota y otros gastos permanecen iguales. Puedes redondear saldos al millar más cercano.</p>

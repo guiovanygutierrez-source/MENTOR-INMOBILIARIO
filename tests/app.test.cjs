@@ -194,11 +194,24 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
     }
 
     assert.ok(page.includes(api.modules[id - 1].lesson.title), `no se renderizó el módulo ${id}`);
-    for (const section of ['Ejemplo en Colombia', 'Caso práctico', 'Comprueba lo aprendido', 'Resumen de la lección']) assert.ok(page.includes(section), `falta ${section} en el módulo ${id}`);
+    for (const section of ['Ejemplo en Colombia', 'Caso práctico', 'EVALUACIÓN · CUENTA PARA TU AVANCE', 'Resumen de la lección']) assert.ok(page.includes(section), `falta ${section} en el módulo ${id}`);
     assert.ok(page.includes('id="section-0"'));
     assert.equal((page.match(/class="lesson-block" id="section-/g) || []).length, 5, `la lección ${id} no muestra sus cinco temas`);
     assert.match(page, /role="img" aria-label=/);
     assert.match(page, /Pregunta 2 de 2/);
+    const scoredForm = page.match(/<form id="quiz-form"[^>]*>([\s\S]*?)<\/form>/)?.[1] || '';
+    assert.equal((scoredForm.match(/<fieldset class="quiz-question">/g) || []).length, 2, 'la evaluación debe tener dos preguntas');
+    assert.match(scoredForm, /Enviar evaluación/);
+    assert.doesNotMatch(scoredForm, /textarea|academic-choice|Guardar ficha/);
+    assert.match(page, /<details class="lesson-block academic-disclosure academic-notes">[\s\S]*?id="case-answer"/);
+    if (id === 6 || id === 7) {
+      assert.match(page, /PRÁCTICA GUIADA · SIN NOTA/);
+      assert.match(page, /<details class="[^"]*academic-ficha" id="ficha-olivo">[\s\S]*?Guardar ficha/);
+    }
+    if (id === 10) {
+      assert.ok(page.indexOf('id="lesson-quiz"') < page.indexOf('id="expediente-olivo"'), 'la evaluación final y el proyecto son pasos distintos');
+      assert.doesNotMatch(page, /id="ficha-olivo"/);
+    }
   }
   api.getState().completed = [];
   api.getState().profile = {name: 'Ana', objective: 'invertir', horizon: '12', level: 'intermedio'};

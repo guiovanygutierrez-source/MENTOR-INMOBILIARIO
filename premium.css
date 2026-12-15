@@ -1461,3 +1461,27 @@ body::before { content:""; position:fixed; inset:0; z-index:0; pointer-events:no
 .olivo-learning-status { padding:14px; margin-block:12px; }
 .olivo-learning-status p { margin:8px 0; }
 .olivo-learning-status a { display:inline-flex; min-height:44px; align-items:center; }
+
+/* Clear separation of practice, optional worksheets, and the scored quiz. */
+.academic-lesson-flow { margin:16px 0 22px; }
+.academic-lesson-flow ul { margin:0; padding:0; display:flex; flex-wrap:wrap; gap:7px; list-style:none; }
+.academic-lesson-flow li { flex:1 1 150px; min-width:0; margin:0; }
+.academic-lesson-flow a { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2px 8px; min-height:44px; height:100%; padding:7px 9px; background:#142238; color:#e9f3ff; border:1px solid #3d5875; border-radius:7px; text-decoration:none; font-size:12px; line-height:1.35; }
+.academic-lesson-flow a:hover { border-color:#8ceef3; text-decoration:underline; }
+.academic-lesson-flow a:focus-visible,.academic-disclosure summary:focus-visible { outline:2px solid #8ceef3; outline-offset:3px; }
+.academic-lesson-flow small { color:#c7daed; font-size:11px; }
+.academic-work .academic-draft { margin:0; }
+.academic-disclosure { padding:0; overflow:visible; }
+.academic-disclosure summary { min-height:44px; padding:12px 0; cursor:pointer; color:#e9f3ff; }
+.academic-disclosure summary::marker { color:#8ceef3; }
+.academic-disclosure summary > span { margin-left:8px; color:#c7daed; font-size:12px; }
+.academic-disclosure-body { margin:0 0 14px; }
+.academic-disclosure-body h3 { margin-top:0; }
+.academic-evaluation { border-top:2px solid #5b839e; }
+.academic-evaluation .apartment-tour-index { margin-bottom:6px; }
+.academic-notes { margin-top:12px; }
+@media (max-width:350px) { .academic-lesson-flow li { flex-basis:100%; } }
+.academic-quiz-context { margin:6px 0 12px; padding:8px 11px; border-left:2px solid #5b839e; background:#142238; color:#c7daed; font-size:13px; line-height:1.45; }
+.academic-quiz-context > strong { color:#e9f3ff; }
+.academic-quiz-context ul { margin:5px 0 0; padding-left:18px; }
+.academic-quiz-context li { margin:2px 0; }
