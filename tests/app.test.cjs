@@ -164,13 +164,20 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   assert.match(studio3D,/data-buy3-render/);
   assert.match(studio3D,/data-buy3-turn="-1" disabled/);
 
-  const [creditA,creditB]=vm.runInContext('creditLabSeries()',context);
+  const [creditA,creditB]=vm.runInContext('creditLabSelect().data',context);
   assert.ok(creditB.payment<creditA.payment);
   assert.ok(creditB.total>creditA.total);
-  assert.equal(creditA.years[15].balance,0);
-  assert.equal(creditB.years[20].balance,0);
-  assert.ok(creditB.years[15].balance>0);
+  assert.equal(creditA.at(15*12).balance,0);
+  assert.equal(creditB.at(20*12).balance,0);
+  assert.ok(creditB.at(15*12).balance>0);
   assert.match(vm.runInContext('creditLabMarkup()',context),/Año 5 de 20/);
+  const actualLoanMarkup=vm.runInContext('creditLabMarkup([{name:"Banco 20",amount:220000000,years:20,rate:12.5},{name:"Banco 15",amount:220000000,years:15,rate:10}])',context);
+  assert.match(actualLoanMarkup,/TUS ESCENARIOS/);
+  assert.match(actualLoanMarkup,/Banco 20/);
+  assert.match(actualLoanMarkup,/Banco 15/);
+  assert.doesNotMatch(actualLoanMarkup,/224[.]000[.]000/);
+  assert.equal((vm.runInContext('creditLabMarkup([{name:"Uno",amount:220000000,years:15,rate:10}])',context).match(/data-credit-card=/g)||[]).length,1);
+
   assert.match(vm.runInContext('propertyLabMarkup()',context),/prop-lab/);
   assert.match(vm.runInContext('investmentLabMarkup()',context),/inv-lab/);
   const routeMarkup = api.routePage();

@@ -37,3 +37,10 @@
 .credit-lab-total{margin:2px 0;font-size:.74rem;color:#c1d8e3}
 .credit-lab-total strong{color:var(--offer-color)}
 @media(max-width:545px){.credit-lab header{display:grid;gap:3px}.credit-lab-normal{text-align:left;max-width:100%;padding:0;justify-self:start}.credit-lab-offer-head p{margin:4px 0;justify-items:start;width:100%}.credit-lab-offer dl div{display:grid;gap:3px}.credit-lab-board svg text{font-size:15px}}
+
+.credit-lab-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:10px}
+.credit-lab-picks label{display:grid;gap:3px;color:#dbe7ee;font-size:.79rem;min-width:0}
+.credit-lab-picks select{min-width:0;min-height:44px;border:1px solid #638397;border-radius:5px;padding:6px;background:#112c42;color:#f2f6f7;font:inherit}
+.credit-lab-offer-head div strong{overflow-wrap:anywhere}
+.credit-lab-picks select:focus-visible,[data-credit-back]:focus-visible{outline:2px solid #ffd9ac;outline-offset:2px}
+@media(max-width:440px){.credit-lab-picks{grid-template-columns:1fr}}
