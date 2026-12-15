@@ -17,6 +17,8 @@ Comprar una vivienda VIS o VIP no garantiza un subsidio. Cada programa tiene req
 ### Compara lo que sí cambia tu decisión
 El momento de entrega cambia lo que puedes evaluar hoy: una vivienda usada ya se puede inspeccionar; una sobre planos depende además de fechas, especificaciones y avances futuros.
 
+La clasificación VIP, VIS no VIP o No VIS corresponde a un eje; usada, nueva terminada o sobre planos corresponde a otro eje. Verifica norma vigente, fecha, municipio, excepciones y soporte. Una consulta pública no significa que exista una nueva regla vigente.
+
 ## Ejemplo en Colombia
 Una VIP pertenece a la categoría VIS y tiene un precio máximo menor bajo la regulación aplicable. Si comparas una VIP y una VIS, mira también ubicación, área y costos: la sigla no decide por sí sola cuál te conviene.
 

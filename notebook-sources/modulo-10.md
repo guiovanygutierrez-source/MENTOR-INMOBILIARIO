@@ -12,7 +12,7 @@ Integra lo aprendido en un expediente de decisión: qué buscas, cuánto puedes 
 Define presupuesto total, dinero disponible, cuota inicial, financiación preevaluada, costos de compra cotizados y reserva para emergencias. Prueba cambios de tasa, ingreso, costos y plazo.
 
 ### Comparación y debida diligencia
-Compara tres propiedades con área y ubicación equivalentes, costos recurrentes y estado físico. Para la opción final reúne certificado de tradición actualizado, estudio jurídico, datos de propiedad horizontal, documentos de identidad y soportes financieros.
+Compara tres propiedades con área y ubicación equivalentes, costos recurrentes y estado físico. Para el ejercicio, indica qué debería verificar un profesional: Certificado de Tradición y Libertad, estudio de títulos, datos de propiedad horizontal y condiciones de financiación. Usa COP y soportes ficticios; no adjuntes identificaciones, folios, documentos de terceros ni extractos reales.
 
 ### Decisión y siguientes pasos
 Deja por escrito por qué compras o esperas, riesgos que aceptas, condiciones que faltan y personas profesionales que revisarían la operación. La decisión puede ser no comprar todavía si el escenario no es sostenible.
@@ -24,7 +24,7 @@ Un expediente puede concluir: “No firmaré hasta tener estudio de títulos, ca
 Presupuesto · Comparables · Debida diligencia · Condición de cierre · Decisión informada
 
 ## Actividad práctica
-Escoge un inmueble hipotético o real. Prepara una hoja resumen con presupuesto, tres alternativas comparadas, cuota y sensibilidad, verificación jurídica, fuentes oficiales consultadas y decisión razonada.
+Usa el inmueble ficticio Olivo u otro caso sintético. Completar el quiz no equivale a entregar el expediente. Prepara una hoja resumen con presupuesto, tres alternativas comparadas, cuota y sensibilidad, verificación jurídica, fuentes oficiales consultadas y decisión razonada.
 
 ## Idea final
 La decisión final integra presupuesto, escenarios financieros, comparables, documentos, fuentes y riesgos. Es razonable aplazar la compra si las condiciones críticas siguen sin resolver.

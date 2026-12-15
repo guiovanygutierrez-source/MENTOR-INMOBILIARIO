@@ -85,7 +85,12 @@ function routeReviewSuggestions() {
 
   MODULES.forEach(module => {
     const attempt = state.attempts?.[module.id];
-    const questions = [
+    const revised = typeof ACADEMIC_QUIZ_VERSION !== 'undefined' && attempt?.quizBank === ACADEMIC_QUIZ_VERSION && academicReviewFor(module.id)?.questions?.length === 2;
+    if (attempt?.quizBank && !revised) {
+      if (Number.isFinite(Number(state.scores?.[module.id])) && Number(state.scores[module.id]) < 100) add(module.id, 'Resultado guardado', 'Repasa el módulo con la evaluación disponible.');
+      return;
+    }
+    const questions = revised ? academicLessonQuestions(module.id) : [
       { prompt: module.lesson.question, answer: module.lesson.answer },
       ...(LESSON_EXTRAS[module.id]?.questions || []),
     ];

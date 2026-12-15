@@ -2,6 +2,13 @@ import React,{useId,useState} from 'react';
 import {olivoKey,readOlivoProgress,VISIT_IDS,DOCUMENT_IDS} from './olivo-progress.js';
 
 const DISCREPANCIES = [
+  {id:'identidad', title:'Identidad del folio', prompt:'La dirección general coincide, pero el extracto identifica a otra unidad. ¿Qué harías con esa evidencia?',
+   evidence:[['Ficha ficticia de la visita','Apartamento Olivo · unidad 402','El anuncio identifica la torre y su dirección general.'],['Extracto registral ficticio recibido','Misma torre · unidad 204','El contacto dice que el documento basta porque coincide la dirección general.']],
+   choices:[
+    ['La dirección coincide; usaría el extracto como documento del apartamento visitado.','Una misma dirección general puede tener unidades y folios distintos.'],
+    ['Anotaría la discrepancia y pediría el certificado del folio de la unidad 402, verificando la coincidencia por un canal oficial.','Bien: el extracto no identifica a Olivo. Concilia unidad y matrícula antes de atribuirle titulares, cargas o anexos.'],
+    ['Tomaría la discrepancia como prueba de fraude y descartaría el apartamento.','La discrepancia es un motivo para pausar y verificar; no permite concluir por qué se entregó el documento equivocado.'],
+   ], correct:1, pending:'Conciliar unidad y matrícula: el extracto de la unidad 204 no sirve para concluir sobre la unidad 402.'},
   {id:'metraje', title:'Metraje', prompt:'¿Qué dejarías anotado antes de comparar el precio por metro cuadrado?',
    evidence:[['Anuncio ficticio','78 m²','El anuncio no indica qué tipo de área es.'],['Extracto didáctico de la escritura','68 m² de área privada','La ficha corresponde al apartamento Olivo.']],
    choices:[
@@ -63,10 +70,10 @@ export default function OlivoDocuments(){
       <div className="guided-visit-feedback" id={guideId} aria-live="polite">{reply!==undefined&&<p><strong>{reply===item.correct?'Pendiente añadido. ':'Vuelve a revisar. '}</strong>{item.choices[reply][1]}</p>}</div>
     </form>
     <details className="guided-visit-record olivo-doc-checklist">
-      <summary>Pendientes antes de negociar <span>{done.length}/2</span></summary>
+      <summary>Pendientes antes de negociar <span>{done.length}/{DISCREPANCIES.length}</span></summary>
       {done.length?<ul>{DISCREPANCIES.filter(x=>done.includes(x.id)).map(x=><li key={x.id}>{x.pending}</li>)}</ul>:<p>Al comprobar tus decisiones aparecerá aquí lo que falta verificar.</p>}
       <p>{saved?'Guardado en este navegador, sin cambiar tu nota ni sincronizar con tu cuenta.':'No se pudo guardar; la práctica sigue disponible durante esta sesión.'}</p>
     </details>
-    {done.length===2&&<div className="guided-visit-completion" role="status"><strong>Ya tienes dos condiciones para la negociación.</strong><p>En una operación real, un profesional puede ayudarte a valorar los documentos y lo que todavía falta comprobar.</p></div>}
+    {done.length===DISCREPANCIES.length&&<div className="guided-visit-completion" role="status"><strong>Ya tienes tres verificaciones para la negociación.</strong><p>En una operación real, un profesional puede ayudarte a valorar los documentos y lo que todavía falta comprobar.</p></div>}
   </div>;
 }

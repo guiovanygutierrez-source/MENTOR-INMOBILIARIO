@@ -362,7 +362,7 @@ function pageKey() {
   const hash = location.hash.slice(1) || 'inicio';
   if (hash.startsWith('leccion/')) return 'leccion';
   if (hash.startsWith('herramientas')) return 'herramientas';
-  if (/^(section-\d+|lesson-quiz|visita-practica|documentos-olivo)$/.test(hash) && document.body.dataset.view === 'leccion') return 'leccion';
+  if (/^(section-\d+|lesson-quiz|visita-practica|documentos-olivo|practica-academica|expediente-olivo)$/.test(hash) && document.body.dataset.view === 'leccion') return 'leccion';
   return PAGE_SCENES[hash] ? hash : 'inicio';
 }
 
@@ -461,18 +461,30 @@ function mount() {
     window.__mentorPointer = [event.clientX / Math.max(window.innerWidth, 1) * 2 - 1, 1 - event.clientY / Math.max(window.innerHeight, 1) * 2];
   };
   let currentKey = '';
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const renderPage = () => {
     const key = pageKey();
     document.body.dataset.view = key;
-    positionCanvas(host, key);
-    if (key !== currentKey) {
+    // The learning activity (including the Olivo panorama) is independent of
+    // decorative WebGL. Don't allocate or reparent a canvas on long lessons,
+    // calculator pages, or for students who prefer less motion.
+    const showScene = !reducedMotion.matches && key !== 'leccion' && key !== 'herramientas';
+    if (showScene) positionCanvas(host, key);
+    else {
+      if (host.parentElement !== document.body) document.body.appendChild(host);
+      document.body.classList.remove('experience-inset','r3f-active');
+      document.querySelectorAll('.experience-anchor').forEach(el=>el.classList.remove('experience-anchor'));
+    }
+    host.hidden = !showScene;
+    const canvasKey = showScene ? key : 'none';
+    if (canvasKey !== currentKey) {
       host.removeAttribute('data-ready');
       if (key === 'inicio') {
         document.body.classList.remove('r3f-home-ready');
         document.querySelector('.studio-hero-drawing')?.removeAttribute('data-three-ready');
       }
-      currentKey = key;
-      root.render(key === 'inicio' ? null : <Experience key={key} scene={PAGE_SCENES[key]} host={host} />);
+      currentKey = canvasKey;
+      root.render(key === 'inicio' ? null : !showScene ? null : <Experience key={key} scene={PAGE_SCENES[key]} host={host} />);
     }
     syncState();
   };
@@ -483,6 +495,7 @@ function mount() {
   window.addEventListener('pointermove', onPointer, { passive: true });
   window.addEventListener('resize', renderPage, { passive: true });
   window.addEventListener('hashchange', renderPage);
+  reducedMotion.addEventListener('change', renderPage);
   const content = document.getElementById('page-content');
   const mutations = new MutationObserver(syncState);
   if (content) mutations.observe(content, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'disabled'] });
@@ -498,6 +511,7 @@ function mount() {
     window.removeEventListener('pointermove', onPointer);
     window.removeEventListener('resize', renderPage);
     window.removeEventListener('hashchange', renderPage);
+    reducedMotion.removeEventListener('change', renderPage);
   }, { once: true });
 }
 

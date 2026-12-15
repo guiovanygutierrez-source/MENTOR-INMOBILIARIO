@@ -1411,3 +1411,53 @@ body::before { content:""; position:fixed; inset:0; z-index:0; pointer-events:no
 .olivo-document h3 { margin:8px 0; color:#e5f4ff; font:600 clamp(15px,3vw,24px)/1.18 Georgia,serif; }
 .olivo-document p:not(.olivo-document-label) { margin:0; color:#b5cde0; line-height:1.5; }
 @media(max-width:360px){ .olivo-documents { grid-template-columns:minmax(0,1fr); } }
+
+/* Lectura y navegación alternativa de las cápsulas de Olivo. */
+.lesson-video-correction { padding:12px 14px; margin:2px 0 10px; border-left:3px solid #7adce6; background:#172940; color:#ebf4ff; overflow-wrap:anywhere; }
+.lesson-video-correction strong { display:block; font-size:13px; }
+.lesson-video-copy .lesson-video-correction p,.lesson-video-copy .lesson-video-reading p { margin:5px 0 0; color:#d2e1f1; font-size:13px; }
+.lesson-video-reading { margin:0 0 8px; padding:0 11px; border:1px solid #3d5875; border-radius:8px; color:#e4f0ff; }
+.lesson-video-reading[open] { padding-bottom:11px; }
+.lesson-video-reading summary { cursor:pointer; align-content:center; min-height:44px; font-size:13px; font-weight:700; }
+.lesson-video-reading summary:focus-visible,.lesson-video-reading button:focus-visible { outline:2px solid #8ceef3; outline-offset:3px; }
+.lesson-video-chapters ul { display:flex; flex-wrap:wrap; gap:6px; list-style:none; padding:0; margin:0; }
+.lesson-video-chapters li { max-width:100%; }
+.lesson-video-chapters .button { color:#e7f4ff; min-height:44px; height:auto; text-align:left; white-space:normal; overflow-wrap:anywhere; }
+.lesson-video-chapters .button span { color:#8ceef3; font-variant-numeric:tabular-nums; }
+.lesson-video-copy .lesson-video-status:empty { margin:0; }
+.olivo-tool-practice button { min-height:44px; }
+.olivo-tool-practice dl { display:grid; gap:7px; grid-template-columns:minmax(0,1fr) minmax(0,max-content); margin:14px 0; }
+.olivo-tool-practice dt,.olivo-tool-practice dd { margin:0; overflow-wrap:anywhere; }
+.olivo-tool-practice dd { font-weight:700; font-variant-numeric:tabular-nums; }
+.olivo-tool-practice a { display:inline-flex; align-items:center; min-height:44px; }
+.olivo-property-ranges { margin:.75rem 0; padding-inline-start:1.25rem; }
+@media (max-width:400px) {
+  .olivo-tool-practice dl { grid-template-columns:1fr; gap:4px; }
+  .olivo-tool-practice dd { margin-bottom:5px; }
+}
+
+/* Actividades didácticas: controles amplios, tema original y estados legibles. */
+.academic-work { border-top:1px solid #3d5875; margin-block:20px; overflow-wrap:anywhere; }
+.academic-work .academic-step { margin:15px 0; }
+.academic-work .academic-field { display:grid; gap:4px; margin:12px 0; color:#e9f3ff; min-width:0; font-weight:700; line-height:1.45; }
+.academic-field input,.academic-field select,.academic-field textarea { background:#112338; color:#eff7ff; width:100%; min-width:0; min-height:44px; border:1px solid #597391; border-radius:8px; padding:8px 10px; font:400 16px/1.4 var(--sans); }
+.academic-field textarea { min-height:85px; resize:vertical; }
+.academic-field ::placeholder { color:#b3c6dc; opacity:1; }
+.academic-work .button { min-height:44px; white-space:normal; height:auto; }
+.academic-work .quiz-option { min-height:44px; }
+.academic-work :is(input,button,select,textarea,summary,a):focus-visible,.olivo-learning-status a:focus-visible { outline:2px solid #8ceef3; outline-offset:3px; }
+.academic-field small,.academic-meta { font-size:13px; color:#c7daed; }
+.academic-feedback:not(:empty),.academic-evidence,.academic-handoff { padding:12px; background:#162a43; border:1px solid #3d5875; border-radius:8px; margin-block:12px; color:#e6f3ff; }
+.academic-evidence p,.academic-feedback p,.academic-handoff p,.academic-feedback dd { margin:5px 0; color:#d0e2f4; }
+.academic-handoff summary { cursor:pointer; min-height:44px; align-content:center; font-weight:700; }
+.academic-handoff-sheet:not(:last-child) { border-bottom:1px solid #3d5875; padding-block:6px 8px; }
+.academic-handoff-sheet dt { font-weight:700; }
+.academic-handoff-sheet dd { margin:2px 0 6px; white-space:pre-wrap; }
+.academic-rubric { display:grid; gap:8px; }
+.academic-rubric dt { font-weight:700; }
+.academic-rubric dd { margin-inline-start:0; }
+.academic-checks,.academic-handoff ul,.academic-references ul { padding-inline-start:20px; }
+.academic-handoff a,.olivo-learning-status a,.academic-references a { color:#8ceef3; text-decoration:underline; }
+.olivo-learning-status { padding:14px; margin-block:12px; }
+.olivo-learning-status p { margin:8px 0; }
+.olivo-learning-status a { display:inline-flex; min-height:44px; align-items:center; }

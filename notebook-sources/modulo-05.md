@@ -15,10 +15,10 @@ Busca la página y norma oficial vigentes, fechas, presupuesto o disponibilidad,
 Consulta directamente con tu caja las condiciones vigentes del subsidio familiar de vivienda, documentos, convocatoria, reglas de concurrencia y tiempos. Requisitos y procedimientos pueden variar.
 
 ### Presupuesta con cautela
-Separa una ayuda confirmada y asignada de una postulación pendiente. No pagues intermediarios por cupos ni firmes basándote en una aprobación supuesta. Pide confirmación escrita al operador oficial.
+Distingue elegibilidad, postulación, preasignación, asignación y giro. Antes de contar la ayuda para un pago, confirma modalidad, inmueble, destinatario, condiciones y fecha de disponibilidad. No pagues intermediarios por cupos ni firmes basándote en una aprobación supuesta. Pide confirmación escrita al operador oficial.
 
 ## Ejemplo en Colombia
-Si el cierre financiero de un proyecto depende de un subsidio solicitado, prepara un escenario sin subsidio y otro solo con el apoyo confirmado. No cuentes con una asignación pendiente como dinero disponible.
+Si el cierre financiero de un proyecto depende de un subsidio solicitado, prepara un escenario sin subsidio y otro solo con el apoyo confirmado. No registres la ayuda como dinero disponible hasta contar con soporte aplicable y fecha de giro compatible con el pago.
 
 ## Conceptos clave
 Convocatoria · Postulación · Asignación · Concurrencia · Elegibilidad

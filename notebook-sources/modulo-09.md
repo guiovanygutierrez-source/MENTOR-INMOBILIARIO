@@ -18,7 +18,7 @@ Pregunta por titularidad, motivo y plazo de venta, gravámenes, paz y salvo de a
 Presión para pagar rápido, precio o titular sin documentos, negativa a una revisión independiente, pagos a terceros sin justificación, promesa con espacios, o supuestos subsidios garantizados. Detén la operación hasta aclarar identidad, canal y condiciones.
 
 ## Ejemplo en Colombia
-Una oferta menor puede justificarse con cotizaciones de reparaciones. Define previamente tu tope real, condiciones y vigencia de la propuesta y no entregues dinero hasta entender el acuerdo y verificar al beneficiario.
+Una oferta menor puede justificarse con cotizaciones de reparaciones. Define tu tope con el presupuesto completo, separado de la referencia de mercado. Documenta evidencias, responsables, vigencia y qué pasa si no se cumplen las condiciones. Las verificaciones reducen riesgos, no los eliminan.
 
 ## Conceptos clave
 Inmueble comparable · Oferta · Condición precedente · Señal de alerta · Debida diligencia

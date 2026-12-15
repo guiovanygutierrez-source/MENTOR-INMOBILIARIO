@@ -9,7 +9,7 @@ El precio de una vivienda depende de su ubicación, características, estado y c
 
 ## Explicación de los temas
 ### Oferta, demanda y precio
-La oferta son los inmuebles disponibles en condiciones comparables; la demanda reúne a quienes podrían comprarlos o arrendarlos. El precio publicado es una aspiración del vendedor, no necesariamente el precio final de transacción.
+La oferta son los inmuebles disponibles en condiciones comparables; la demanda reúne a quienes podrían comprarlos o arrendarlos. El anuncio registra un precio pedido; un soporte de cierre documenta el precio transado. El COP/m² orienta solo con la misma base de área y características verificables; no es un avalúo.
 
 ### Analizar una ubicación
 Revisa tiempos de viaje en tus horarios reales, acceso a transporte y servicios, ruido, seguridad con fuentes locales, riesgos del entorno, planeación urbana y costos de administración. Visita la zona en más de un horario.

@@ -12,7 +12,7 @@ Un buen análisis separa datos observados, supuestos y riesgos. La rentabilidad 
 Multiplica el canon mensual por 12 y compáralo con el precio. Este rendimiento anual antes de gastos es un cálculo inicial: no cuenta meses vacíos ni descuenta costos.
 
 ### Rentabilidad neta y flujo de caja
-Estima ingresos efectivamente cobrados y resta vacancia, costos operativos e impuestos aplicables. El flujo de caja con deuda además resta cuota y seguros. Documenta cada supuesto: una proyección es un escenario, no un ingreso garantizado.
+Parte del canon potencial y descuenta la vacancia una vez, o parte de los ingresos ya cobrados. Resta costos de operación y declara los impuestos incluidos para obtener el neto operativo antes de financiación. Resta después el servicio de deuda para calcular flujo; no dupliques seguros que ya estén incluidos. Documenta cada supuesto: una proyección es un escenario, no un ingreso garantizado.
 
 ### Riesgo y salida
 Considera periodos sin arrendatario, reparaciones, morosidad, cambios de tasa, dificultad para vender, costos de transacción, concentración del patrimonio y cambios del entorno. Comprueba si podrías sostener el inmueble en un escenario desfavorable.

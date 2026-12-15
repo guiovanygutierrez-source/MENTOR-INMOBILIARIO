@@ -15,7 +15,7 @@ Define necesidades y presupuesto, compara alternativas, visita el inmueble y com
 Aclara precio, forma y fechas de pago, obligaciones, inventario, condiciones de financiación, arras o penalidades y qué sucede ante incumplimiento. La reserva o separación puede tener efectos contractuales: entiende el texto y recibe asesoría antes de firmar.
 
 ### Crédito, escritura, registro y entrega
-Coordina aprobaciones, avalúo y documentos con la entidad. La escritura se otorga ante notaría según el proceso. La transferencia del dominio se formaliza con su inscripción en la Oficina de Registro de Instrumentos Públicos. Haz entrega con inventario, lecturas, llaves y acta.
+Coordina aprobaciones, avalúo y documentos con la entidad. La escritura se otorga ante notaría según el proceso. La transferencia del dominio se formaliza con su inscripción en la Oficina de Registro de Instrumentos Públicos. Registra la entrega física por separado con inventario, lecturas, llaves y acta. La entrega no reemplaza la inscripción.
 
 ## Ejemplo en Colombia
 Antes de consignar una separación, pide el documento completo y verifica beneficiario, plazo de devolución y condiciones. Solicita que un abogado independiente revise la promesa si hay dudas o condiciones especiales.

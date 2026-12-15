@@ -12,10 +12,10 @@ El precio que un banco podría financiar no equivale a un presupuesto cómodo. C
 Registra ingresos netos y gastos regulares, deudas, ahorro y un fondo para imprevistos. Estima la nueva cuota dentro de este panorama. La aprobación y condiciones dependen de la entidad, el perfil y el inmueble.
 
 ### Cuota inicial y financiación
-El valor a financiar suele ser el precio menos los recursos propios y apoyos confirmados. Compara opciones en pesos y UVR, tasa, seguros, plazo, costos, posibilidad de abonos y condiciones contractuales directamente con cada entidad.
+El valor a financiar suele ser el precio menos los recursos propios y apoyos confirmados. Compara monto, modalidad, tasa, amortización, plazo, seguros, cargos y abonos en proyecciones escritas. La UVR es una unidad de cuenta, no una tasa; su valor en pesos refleja la variación del IPC.
 
 ### Costos de adquisición
-Además del precio, considera avalúo, estudio de títulos, escrituración, registro, impuestos aplicables, gastos financieros, seguros, mudanza, reparaciones y administración. Los valores cambian por inmueble, ciudad, entidades y normas vigentes: solicita liquidaciones y cotizaciones.
+Separa los costos iniciales (avalúo, estudio de títulos, escrituración, registro, impuestos aplicables, mudanza y reparaciones de entrada) de los gastos recurrentes (administración, seguros y mantenimiento). Conserva la reserva aparte del efectivo de cierre. Los valores cambian por inmueble, ciudad, entidades y normas vigentes: solicita liquidaciones y cotizaciones.
 
 ## Ejemplo en Colombia
 Si un hogar recibe $8 millones netos y ya paga $1,4 millones en otras deudas, el simulador puede explorar cuotas, pero no determina la aprobación bancaria ni una cuota segura universal. El hogar debe revisar sus gastos reales y un margen para imprevistos.

@@ -9,7 +9,7 @@ Una visita o una oferta atractiva no prueban quién puede vender, cuáles cargas
 
 ## Explicación de los temas
 ### Certificado de tradición y libertad
-Identifica el inmueble mediante su matrícula inmobiliaria y revisa el historial de inscripciones: titulares, transferencias, hipotecas, embargos y otros actos registrados. Solicita una versión reciente en el canal oficial de la Superintendencia de Notariado y Registro. El certificado no reemplaza el estudio de títulos.
+Identifica el inmueble mediante su matrícula inmobiliaria y revisa el historial de inscripciones: titulares, transferencias, hipotecas, embargos y otros actos registrados. Solicita una versión reciente en el canal oficial de la Superintendencia de Notariado y Registro. Contrasta unidad y matrícula antes de interpretar el folio; que coincida la dirección del edificio no identifica por sí sola la unidad ni el parqueadero. El certificado no reemplaza el estudio de títulos.
 
 ### Estudio de títulos
 Un profesional revisa títulos y antecedentes, identifica riesgos y propone qué aclarar o subsanar antes de comprar. Verifica identidad y facultades de quienes venden y consistencia de la información con catastro y documentos del negocio.

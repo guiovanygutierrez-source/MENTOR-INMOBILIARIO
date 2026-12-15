@@ -81,3 +81,27 @@ Los once archivos MP4 están en la carpeta local `videos/`, excluida de Git por 
 3. Espera a que termine la carga. La app publicada carga los videos directamente desde las direcciones públicas de Supabase.
 
 El bucket es público para que las personas que usan la app puedan ver las cápsulas sin iniciar sesión en Supabase. No subas allí información privada. Los archivos fuente locales no se envían a GitHub; actualiza la copia del bucket al reemplazar un video. Los nombres y títulos están en `videos-modulos.js`.
+
+# Correcciones para la próxima producción en NotebookLM
+
+Los once MP4 actuales siguen disponibles. La lectura de las lecciones y las
+notas junto al reproductor contienen la explicación corregida. Los subtítulos
+en español son preliminares y automáticos; no deben usarse como fuente normativa.
+Al reemplazar un archivo, coteja también los subtítulos con la pista y registra
+la fecha y el operador de las referencias que cambien.
+
+| Cápsula | Cambio en la próxima grabación |
+| --- | --- |
+| 01 | «La escritura documenta la compraventa; la inscripción del título en registro es el medio de tradición del dominio. El avalúo estima valor, no fija el precio.» |
+| 02 | «Un anuncio respalda un precio pedido; un soporte de venta, un precio transado. COP/m² solo orienta con área y características comparables.» |
+| 03 | «La UVR es una unidad de cuenta cuyo valor en pesos refleja variaciones del IPC; no es una tasa. Separa efectivo de cierre, reserva y margen mensual.» Mostrar el caso bajo supuestos, no una oferta. |
+| 04 | Mostrar dos ejes: VIP / VIS no VIP / No VIS y usada / nueva terminada / sobre planos. No animar los topes como cifras permanentes. |
+| 05 | Rótulos separados para elegibilidad, postulación, preasignación, asignación y giro. «Solo cuenta una ayuda en un pago si confirmas soporte, condiciones, fecha y destinatario». Evitar en el archivo afirmaciones de vigencia que deban verificarse cada vez. |
+| 06 | Mostrar tres evidencias separadas: escritura, inscripción y acta o inventario de entrega. «Entregar llaves no sustituye la inscripción del título.» |
+| 07 y 07b | Usar administración, avalúo y oficina de registro; no agrupar sus funciones. Mostrar el contraste de folio y unidad con soportes inventados, sin datos reales. |
+| 08 | Rotular «ejemplo ficticio en COP». Pasar de arriendo potencial a efectivo, neto operativo y flujo tras deuda. Restar vacancia y seguros registrados una sola vez. |
+| 09 | Retirar cualquier garantía absoluta, especialmente alrededor de 6:40. «Un certificado y las condiciones reducen algunos riesgos; no prueban que se hayan resuelto todos». |
+| 10 | Usar pesos colombianos y Certificado de Tradición y Libertad. Cerrar con un expediente razonado y una decisión que pueda ser esperar, no con una aprobación de compra. |
+
+Verifica las referencias de cada lección, confirma cada corte contra el audio y
+ofrece lectura equivalente antes de reemplazar un MP4 en Vercel/Supabase.

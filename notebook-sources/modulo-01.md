@@ -15,7 +15,7 @@ Abarca los terrenos y las construcciones, además de las actividades de construi
 Compradores, propietarios y vendedores; inmobiliarias y agentes; constructoras; bancos y entidades de financiación; notarios y oficinas de registro; avaluadores, administradores y autoridades. Cada actor cumple una función distinta.
 
 ### Comprar, vender, arrendar o invertir
-Comprar te da derechos sobre un inmueble y trae costos, obligaciones y riesgo. Arrendar te da el uso por un plazo a cambio de un canon, sin transferir la propiedad. Invertir busca un rendimiento y requiere medir ingresos, costos, vacancia y riesgo. Vender transfiere la propiedad y exige acordar precio y condiciones.
+Comprar te da derechos sobre un inmueble y trae costos, obligaciones y riesgo. Arrendar te da el uso por un plazo a cambio de un canon, sin transferir la propiedad. Invertir busca un rendimiento y requiere medir ingresos, costos, vacancia y riesgo. En una compraventa ordinaria, las partes acuerdan precio y condiciones. La tradición del dominio se realiza al inscribir el título en la Oficina de Registro de Instrumentos Públicos. El avalúo estima valor; no fija el precio acordado.
 
 ## Ejemplo en Colombia
 Una pareja que compra un apartamento usado para vivir analiza ubicación, presupuesto, estado físico y títulos. Una persona que compra un apartamento para arrendar añade una estimación de canon, meses vacantes y costos de administración.

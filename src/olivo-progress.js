@@ -1,6 +1,6 @@
 // Keep training progress account-scoped and local. Stored values are scenario IDs only.
 export const VISIT_IDS = ['area', 'luz', 'piso'];
-export const DOCUMENT_IDS = ['metraje', 'parqueadero'];
+export const DOCUMENT_IDS = ['identidad', 'metraje', 'parqueadero'];
 export function olivoKey(kind){
   const user = window.MentorAuth?.user?.id;
   const base = kind === 'visit' ? 'mentor-visita-olivo-v1:' : 'mentor-documentos-olivo-v1:';
