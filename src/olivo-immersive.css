@@ -1,0 +1,65 @@
+/* Olivo field visit: photographic views, floor links and a compact evidence drawer. */
+dialog.olivo-immersive {
+  box-sizing:border-box; margin:auto; padding:0; border:1px solid #4b4840; border-radius:14px;
+  color:#f7f2e9; background:#201e19; width:min(1500px,96vw); max-width:none; max-height:none;
+  height:min(920px,94dvh); overflow:hidden; font:inherit;
+}
+.olivo-immersive::backdrop { background:rgba(9,9,8,.83); }
+.olivo-immersive [hidden] { display:none !important; }
+.olivo-immersive-frame { height:100%; position:relative; isolation:isolate; }
+.olivo-photo,.olivo-photo::after { position:absolute; inset:0; }
+.olivo-photo { isolation:isolate; background:#413b30; overflow:hidden; }
+.olivo-photo::after { content:""; z-index:1; pointer-events:none; background:linear-gradient(0deg,#15130ee8,transparent 31%,transparent 74%,#15130e9c); }
+.olivo-photo img { width:100%; height:100%; object-fit:cover; display:block; animation:olivo-scene-arrival 240ms ease-out; }
+@keyframes olivo-scene-arrival { from { opacity:.6; } to { opacity:1; } }
+.olivo-photo-error { position:absolute; inset:0; display:grid; place-items:center; text-align:center; padding:1rem; }
+.olivo-immersive button { font:inherit; cursor:pointer; }
+.olivo-immersive button:focus-visible,.olivo-immersive a:focus-visible,.olivo-immersive :is(h3,h4,legend):focus-visible { outline:2px solid #ffe4a6; outline-offset:3px; }
+.olivo-immersive-head { position:absolute; top:0; left:0; right:0; z-index:3; display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; padding:clamp(14px,2.5vw,33px); pointer-events:none; text-shadow:0 1px 9px #000; }
+.olivo-immersive-head p { margin:0; font-size:10px; font-weight:700; letter-spacing:.14em; }
+.olivo-immersive-head h3 { margin:3px 0 0; font-size:clamp(23px,4vw,46px); line-height:1.1; color:inherit; }
+.olivo-icon-button,.olivo-control { position:relative; display:inline-grid; place-items:center; min-width:44px; min-height:44px; border:1px solid #e2d5b858; border-radius:7px; padding:6px 12px; color:#fff9ef; background:#26231ddf; }
+.olivo-immersive-head .olivo-icon-button { pointer-events:auto; }
+.olivo-immersive button.olivo-icon-button { font-size:23px; line-height:1; }
+.olivo-control:hover,.olivo-icon-button:hover,.olivo-control[aria-expanded=true],.olivo-control[aria-pressed=true] { border-color:#ffe7ae; background:#4b412c; }
+.olivo-floor-links { position:absolute; inset:0; z-index:2; pointer-events:none; }
+.olivo-floor-link { position:absolute; left:var(--pin-x); top:var(--pin-y); transform:translate(-50%,-50%); pointer-events:auto; display:flex; align-items:center; gap:.5rem; min-height:44px; border:1px solid #e6d8bfad; border-radius:99px; padding:3px 11px 3px 4px; text-shadow:0 1px 4px #000; background:#1d1a15c9; color:#fff9ed; box-shadow:0 3px 16px #0004; white-space:nowrap; }
+.olivo-floor-link:hover { background:#443720; box-shadow:0 0 0 4px #f9e4b647; }
+.olivo-floor-dot { background:#e4cc98; color:#292319; display:grid; place-items:center; border-radius:50%; width:34px; height:34px; text-shadow:none; }
+.olivo-map-dock { position:absolute; left:clamp(12px,2.5vw,33px); top:clamp(99px,13vh,143px); z-index:4; }
+.olivo-mini-map { margin-top:7px; padding:9px; background:#26231df5; border:1px solid #e2d5b858; border-radius:7px; }
+.olivo-mini-map p { font-size:11px; margin:0 0 8px; color:#f6dfb6; }
+.olivo-map-rooms { width:163px; height:114px; position:relative; }
+.olivo-map-rooms button { position:absolute; min-width:44px; min-height:44px; border:1px solid #bba681a8; border-radius:3px; background:#383129; color:#eee2cf; font-size:11px; }
+.olivo-map-rooms button[aria-current] { color:#211b13; background:#e4cc98; border:2px solid #fff1c9; font-weight:700; }
+.olivo-immersive-footer { z-index:3; position:absolute; bottom:0; left:0; right:0; padding:0 clamp(10px,2.5vw,33px) clamp(9px,2.1vh,22px); pointer-events:none; }
+.olivo-observation { max-width:min(525px,100%); color:#fff8ec; display:grid; gap:4px; padding:.6em .8em; margin-bottom:9px; border-left:2px solid #ebd39e; background:#201d17c9; }
+.olivo-observation span { font-size:13px; line-height:1.35; }
+.olivo-control-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; width:fit-content; max-width:100%; flex-wrap:wrap; border:1px solid #ebd39e65; border-radius:9px; padding:5px; background:#191713ed; pointer-events:auto; }
+.olivo-room-shortcuts,.olivo-panel-shortcuts { display:flex; flex-wrap:wrap; gap:5px; }
+.olivo-action { background:#dfc48a; color:#201a11; border-color:#ebd39e; font-weight:700!important; }
+.olivo-action:hover,.olivo-action[aria-expanded=true] { color:#201a11; background:#f0d5a0; }
+.olivo-visit-panel { position:absolute; z-index:5; right:clamp(10px,2.5vw,33px); top:clamp(91px,12vh,124px); bottom:clamp(110px,15vh,140px); width:min(390px,calc(100% - 20px)); overflow:auto; overscroll-behavior:contain; padding:12px; background:#211e19f8; border:1px solid #e2d5b876; border-radius:9px; box-shadow:0 10px 38px #0007; }
+.olivo-panel-heading { display:flex; gap:8px; justify-content:space-between; align-items:center; }
+.olivo-panel-heading h4 { margin:0; color:#ffedca; }
+.olivo-visit-panel .guided-visit-work { padding:0; margin:0; background:none; border:0; color:#f7f2e9; }
+.olivo-visit-panel .guided-visit-work :is(p,span,legend,h4,dd,dt) { color:inherit; }
+.olivo-visit-panel .guided-visit-work label,.olivo-visit-panel .guided-visit-work .guided-visit-question,.olivo-visit-panel .guided-visit-work .guided-visit-record,.olivo-visit-panel .guided-visit-work .guided-visit-completion,.olivo-visit-panel .guided-visit-work .guided-visit-entries { background:#332d23; color:#f7f2e9; border-color:#99846680; }
+.olivo-visit-panel .guided-visit-work .button { color:#fff6db; border-color:#a98d5b; background:#594627; }
+.olivo-visit-panel .guided-visit-work label:has(input:checked) { background:#534631; border-color:#f0d5a0; }
+.olivo-visit-panel .guided-visit-work label input { accent-color:#f0d5a0; }
+@media (max-width:620px) {
+  dialog.olivo-immersive { width:100%; height:100dvh; border:0; border-radius:0; }
+  .olivo-photo img { object-fit:cover; }
+  .olivo-floor-link { left:var(--pin-mobile-x); }
+  .olivo-observation { margin-bottom:6px; }
+  .olivo-observation span { font-size:12px; }
+  .olivo-control-bar { width:100%; box-sizing:border-box; gap:4px; }
+  .olivo-control-bar button { font-size:13px; padding-inline:9px; }
+  .olivo-visit-panel { top:18dvh; bottom:147px; }
+}
+@media (max-height:520px) and (orientation:landscape) {
+  .olivo-observation span { display:none; }
+  .olivo-visit-panel { top:55px; bottom:75px; }
+}
+@media (prefers-reduced-motion:reduce) { .olivo-immersive * { animation:none!important; transition:none!important; } }

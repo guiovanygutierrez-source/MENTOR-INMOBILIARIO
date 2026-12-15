@@ -8,14 +8,14 @@ const CONTRASTS = {
 };
 const DISCREPANCIES = [
   {id:'identidad', title:'Identidad del folio', prompt:'La dirección general coincide, pero el extracto identifica a otra unidad. ¿Qué harías con esa evidencia?',
-   evidence:[['Ficha ficticia de la visita','Apartamento Olivo · unidad 402','El anuncio identifica la torre y su dirección general.'],['Extracto registral ficticio recibido','Misma torre · unidad 204','El contacto dice que el documento basta porque coincide la dirección general.']],
+   evidence:[['Ficha ficticia de la visita','Apartamento de práctica · unidad 402','El anuncio identifica la torre y su dirección general.'],['Extracto registral ficticio recibido','Misma torre · unidad 204','El contacto dice que el documento basta porque coincide la dirección general.']],
    choices:[
     ['La dirección coincide; usaría el extracto como documento del apartamento visitado.','Una misma dirección general puede tener unidades y folios distintos.'],
-    ['Anotaría la discrepancia y pediría el certificado del folio de la unidad 402, verificando la coincidencia por un canal oficial.','Bien: el extracto no identifica a Olivo. Concilia unidad y matrícula antes de atribuirle titulares, cargas o anexos.'],
+    ['Anotaría la discrepancia y pediría el certificado del folio de la unidad 402, verificando la coincidencia por un canal oficial.','Bien: el extracto no identifica el apartamento de práctica. Concilia unidad y matrícula antes de atribuirle titulares, cargas o anexos.'],
     ['Tomaría la discrepancia como prueba de fraude y descartaría el apartamento.','La discrepancia es un motivo para pausar y verificar; no permite concluir por qué se entregó el documento equivocado.'],
    ], correct:1, pending:'Conciliar unidad y matrícula: el extracto de la unidad 204 no sirve para concluir sobre la unidad 402.'},
   {id:'metraje', title:'Metraje', prompt:'¿Qué dejarías anotado antes de comparar el precio por metro cuadrado?',
-   evidence:[['Anuncio ficticio','78 m²','El anuncio no indica qué tipo de área es.'],['Extracto didáctico de la escritura','68 m² de área privada','La ficha corresponde al apartamento Olivo.']],
+   evidence:[['Anuncio ficticio','78 m²','El anuncio no indica qué tipo de área es.'],['Extracto didáctico de la escritura','68 m² de área privada','La ficha corresponde al apartamento de práctica.']],
    choices:[
     ['Usaría 68 m² como área privada y asumiría que los otros 10 m² son zonas comunes.','El extracto identifica 68 m² privados, pero no explica a qué corresponden los otros 10 m².'],
     ['Registraría ambos datos y pediría por escrito qué incluye cada cifra y documentos que permitan compararlas.','Bien: pueden ser bases distintas. Confirma qué mide cada fuente antes de comparar o afirmar que hay un error.'],

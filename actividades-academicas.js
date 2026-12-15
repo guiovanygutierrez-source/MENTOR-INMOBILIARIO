@@ -1,12 +1,12 @@
-// Casos didácticos ficticios del expediente Olivo. No intervienen en la nota oficial.
+// Casos didácticos ficticios del expediente del apartamento de práctica. No intervienen en la nota oficial.
 const ACTIVIDADES_ACADEMICAS = {
   "1": {
     "titulo": "Empezar con un objetivo",
-    "intro": "Un hogar ficticio busca vivienda para vivir: necesita dos habitaciones utilizables y llegar al trabajo en 35 minutos como máximo. Olivo anuncia dos habitaciones; solo hay fotos. La promotora agrega que hoy recibe una separación, pero no ha probado su autorización.",
+    "intro": "Un hogar ficticio busca vivienda para vivir: necesita dos habitaciones utilizables y llegar al trabajo en 35 minutos como máximo. El apartamento de práctica anuncia dos habitaciones; solo hay fotos. La promotora agrega que hoy recibe una separación, pero no ha probado su autorización.",
     "pasos": [
       {
         "id": "proposito",
-        "pregunta": "¿Qué verificarías para saber si Olivo cumple el propósito del hogar?",
+        "pregunta": "¿Qué verificarías para saber si el apartamento de práctica cumple el propósito del hogar?",
         "opciones": [
           {
             "id": "a",
@@ -24,7 +24,7 @@ const ACTIVIDADES_ACADEMICAS = {
             "id": "c",
             "texto": "Elegirlo por su canon de arriendo estimado.",
             "correcta": false,
-            "feedback": "Un canon no responde si Olivo cumple las necesidades del hogar que quiere vivir allí."
+            "feedback": "Un canon no responde si el apartamento de práctica cumple las necesidades del hogar que quiere vivir allí."
           }
         ]
       },
@@ -54,7 +54,7 @@ const ACTIVIDADES_ACADEMICAS = {
       }
     ],
     "entregable": {
-      "titulo": "Ficha de propósito de Olivo",
+      "titulo": "Ficha de propósito del apartamento de práctica",
       "campos": [
         {
           "id": "proposito",
@@ -71,7 +71,7 @@ const ACTIVIDADES_ACADEMICAS = {
   },
   "2": {
     "titulo": "El precio detrás del anuncio",
-    "intro": "Olivo: $280 millones, 78 m² sin tipo en el anuncio y 68 m² privados en un extracto ficticio. Cuatro anuncios comparables: A, $270 M / 68 m² privados; B, $287 M / 70 m² privados; C, $260 M / 65 m² privados; D, $275 M / 70 m² sin tipo.",
+    "intro": "Apartamento de práctica: $280 millones, 78 m² sin tipo en el anuncio y 68 m² privados en un extracto ficticio. Cuatro anuncios comparables: A, $270 M / 68 m² privados; B, $287 M / 70 m² privados; C, $260 M / 65 m² privados; D, $275 M / 70 m² sin tipo.",
     "pasos": [
       {
         "id": "comparable",
@@ -91,7 +91,7 @@ const ACTIVIDADES_ACADEMICAS = {
           },
           {
             "id": "c",
-            "texto": "Solo D: su precio es el más cercano a Olivo.",
+            "texto": "Solo D: su precio es el más cercano al apartamento de práctica.",
             "correcta": false,
             "feedback": "Un precio parecido no soluciona que no sepamos qué tipo de área reporta D."
           }
@@ -103,9 +103,9 @@ const ACTIVIDADES_ACADEMICAS = {
         "opciones": [
           {
             "id": "a",
-            "texto": "Entre $3,59 y $4,10 millones; incluyo los 78 m² anunciados de Olivo.",
+            "texto": "Entre $3,59 y $4,10 millones; incluyo los 78 m² anunciados del apartamento de práctica.",
             "correcta": false,
-            "feedback": "Los 78 m² no tienen el tipo verificado y Olivo no es parte de A, B o C."
+            "feedback": "Los 78 m² no tienen el tipo verificado y el apartamento de práctica no es parte de A, B o C."
           },
           {
             "id": "b",
@@ -115,7 +115,7 @@ const ACTIVIDADES_ACADEMICAS = {
           },
           {
             "id": "c",
-            "texto": "$4 millones exactos como único valor posible de Olivo.",
+            "texto": "$4 millones exactos como único valor posible del apartamento de práctica.",
             "correcta": false,
             "feedback": "El método orienta; no elimina diferencias ni documenta un negocio cerrado."
           }
@@ -140,7 +140,7 @@ const ACTIVIDADES_ACADEMICAS = {
   },
   "3": {
     "titulo": "Separar la plata del cierre y la del mes",
-    "intro": "Olivo cuesta $280 M. El hogar tiene $60 M ahorrados, debe cubrir $56 M de inicial y $8,4 M de otros gastos de cierre, y quiere proteger $10 M de reserva. La cuota simulada es $2.440.916 al mes, sin seguros. Son supuestos ficticios, no cotizaciones.",
+    "intro": "El apartamento de práctica cuesta $280 M. El hogar tiene $60 M ahorrados, debe cubrir $56 M de inicial y $8,4 M de otros gastos de cierre, y quiere proteger $10 M de reserva. La cuota simulada es $2.440.916 al mes, sin seguros. Son supuestos ficticios, no cotizaciones.",
     "pasos": [
       {
         "id": "cierre",
@@ -209,7 +209,7 @@ const ACTIVIDADES_ACADEMICAS = {
   },
   "4": {
     "titulo": "Dos anuncios, dos clasificaciones",
-    "intro": "Olivo es usado y se puede visitar; el anuncio dice «VIS». Lirio está sobre planos y su folleto dice «VIP». No tienes respaldo documental de la categoría de ninguno.",
+    "intro": "El apartamento de práctica es usado y se puede visitar; el anuncio dice «VIS». Lirio está sobre planos y su folleto dice «VIP». No tienes respaldo documental de la categoría de ninguno.",
     "pasos": [
       {
         "id": "clasificar",
@@ -217,19 +217,19 @@ const ACTIVIDADES_ACADEMICAS = {
         "opciones": [
           {
             "id": "a",
-            "texto": "Olivo, No VIS porque es usado; Lirio, VIP porque es nuevo.",
+            "texto": "Apartamento usado, No VIS porque es usado; Lirio, VIP porque es nuevo.",
             "correcta": false,
             "feedback": "La fase y la categoría normativa son criterios distintos."
           },
           {
             "id": "b",
-            "texto": "Olivo, usado, VIS anunciada; Lirio, sobre planos, VIP anunciada. Deja ambas categorías por verificar.",
+            "texto": "Apartamento usado, VIS anunciada; Lirio, sobre planos, VIP anunciada. Deja ambas categorías por verificar.",
             "correcta": true,
             "feedback": "Correcto. Pide soporte de categoría y revisa la norma, municipio, tope y excepción aplicables. La publicidad no basta."
           },
           {
             "id": "c",
-            "texto": "Lirio, VIP con subsidio automático; Olivo, descartado por ser usado.",
+            "texto": "Lirio, VIP con subsidio automático; apartamento usado, descartado por ser usado.",
             "correcta": false,
             "feedback": "Ni el folleto ni la categoría garantizan una ayuda; cada programa tiene reglas de elegibilidad."
           }
@@ -253,7 +253,7 @@ const ACTIVIDADES_ACADEMICAS = {
           },
           {
             "id": "c",
-            "texto": "En Olivo, inspecciona la unidad y sus costos; en Lirio, contrasta planos, especificaciones y condiciones de entrega por escrito.",
+            "texto": "En el apartamento de práctica, inspecciona la unidad y sus costos; en Lirio, contrasta planos, especificaciones y condiciones de entrega por escrito.",
             "correcta": true,
             "feedback": "Correcto. La fase define qué puedes comprobar hoy y qué debes pedir por escrito."
           }
@@ -265,7 +265,7 @@ const ACTIVIDADES_ACADEMICAS = {
       "campos": [
         {
           "id": "olivo",
-          "etiqueta": "Olivo: fase, categoría anunciada y evidencia pendiente",
+          "etiqueta": "Apartamento usado: fase, categoría anunciada y evidencia pendiente",
           "placeholder": "Ej.: usada / VIS anunciada / por verificar con soporte y norma"
         },
         {
@@ -278,7 +278,7 @@ const ACTIVIDADES_ACADEMICAS = {
   },
   "5": {
     "titulo": "Subsidio anunciado no es dinero en caja",
-    "intro": "Al hogar de Olivo le faltan $14,4 millones al cierre sin tocar su reserva. Olivo es usado. Una asesora menciona una ayuda ficticia «preasignada» de $15 millones, pero no hay prueba de que la convocatoria admita el inmueble, ni acto de asignación ni fecha de giro.",
+    "intro": "Al hogar del caso de práctica le faltan $14,4 millones al cierre sin tocar su reserva. El apartamento de práctica es usado. Una asesora menciona una ayuda ficticia «preasignada» de $15 millones, pero no hay prueba de que la convocatoria admita el inmueble, ni acto de asignación ni fecha de giro.",
     "pasos": [
       {
         "id": "caja",
@@ -298,7 +298,7 @@ const ACTIVIDADES_ACADEMICAS = {
           },
           {
             "id": "c",
-            "texto": "$14,4 millones, porque nunca existen ayudas para el tipo de inmueble de Olivo.",
+            "texto": "$14,4 millones, porque nunca existen ayudas para el tipo de inmueble del apartamento de práctica.",
             "correcta": false,
             "feedback": "El faltante es correcto, pero el motivo no. Hay que contrastar la modalidad con la convocatoria oficial, no generalizar."
           }
@@ -347,7 +347,7 @@ const ACTIVIDADES_ACADEMICAS = {
   },
   "8": {
     "titulo": "Arriendo no es flujo de caja",
-    "intro": "Para invertir, Olivo cuesta $280 M. Supón un canon de $2 M al mes, operación fija de $450.000 al mes y deuda con seguro de $1,25 M al mes. Compara un mes sin arrendar con tres. La ruta de inversión es distinta del presupuesto del hogar; los cálculos no incluyen impuesto sobre la renta.",
+    "intro": "Para invertir, el apartamento de práctica cuesta $280 M. Supón un canon de $2 M al mes, operación fija de $450.000 al mes y deuda con seguro de $1,25 M al mes. Compara un mes sin arrendar con tres. La ruta de inversión es distinta del presupuesto del hogar; los cálculos no incluyen impuesto sobre la renta.",
     "pasos": [
       {
         "id": "neto",
@@ -416,7 +416,7 @@ const ACTIVIDADES_ACADEMICAS = {
   },
   "9": {
     "titulo": "Negociar sin comprar un problema",
-    "intro": "Olivo pide $280 M. Solo conoces precios anunciados, no cierres. Quedan dudas sobre el área, el parqueadero y la reparación del piso; con reserva protegida faltan $14,4 M de liquidez en el escenario base. El asesor pide transferir un anticipo a un tercero para mantener el precio.",
+    "intro": "El inmueble se anuncia por $280 M. Solo conoces precios anunciados, no cierres. Quedan dudas sobre el área, el parqueadero y la reparación del piso; con reserva protegida faltan $14,4 M de liquidez en el escenario base. El asesor pide transferir un anticipo a un tercero para mantener el precio.",
     "pasos": [
       {
         "id": "respuesta",
@@ -448,7 +448,7 @@ const ACTIVIDADES_ACADEMICAS = {
         "opciones": [
           {
             "id": "a",
-            "texto": "El promedio de los anuncios es el valor comprobado de Olivo y el máximo que puedes pagar.",
+            "texto": "El promedio de los anuncios es el valor comprobado del inmueble y el máximo que puedes pagar.",
             "correcta": false,
             "feedback": "Los anuncios documentan precios pedidos, no cierres. Tu tope depende del costo total y de tu presupuesto."
           },

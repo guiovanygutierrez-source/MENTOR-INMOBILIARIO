@@ -9,21 +9,23 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="olivo-first-look.css">
   <link rel="stylesheet" href="premium.css?v=20261217">
+  <link rel="stylesheet" href="/login/portada.css">
   <script src="core.js?v=20261124" defer></script>
   <script src="lecciones-ampliadas.js?v=20261215" defer></script>
-  <script src="academic-review.js?v=20261215" defer></script>
-  <script src="olivo-first-look.js?v=20261217" defer></script>
-  <script src="actividades-academicas.js?v=20261215" defer></script>
-  <script src="academic-practice.js?v=20261216" defer></script>
+  <script src="academic-review.js?v=20261215-practica" defer></script>
+  <script src="olivo-first-look.js?v=20261215-practica" defer></script>
+  <script src="actividades-academicas.js?v=20261215-practica" defer></script>
+  <script src="academic-practice.js?v=20261215-practica" defer></script>
   <script src="features.js?v=20261215" defer></script>
-  <script src="videos-modulos.js?v=20261215" defer></script>
+  <script src="videos-modulos.js?v=20261215-practica" defer></script>
   <script src="mentor-engine.js?v=20261124" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase-auth.js?v=20261124" defer></script>
-  <script src="app.js?v=20261217" defer></script>
+  <script src="app.js?v=20261215-practica" defer></script>
   <script type="module" src="/src/visuals.jsx"></script>
+  <script type="module" src="/src/login-gallery.js"></script>
 </head>
-<body>
+<body class="auth-required">
   <div class="app-shell">
     <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
       <a class="brand" href="#inicio" aria-label="Mentor Inmobiliario, inicio">
@@ -50,7 +52,7 @@
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <div id="experience-root"></div>
+  <div id="experience-root" hidden></div>
   <dialog class="modal" id="onboarding-modal" aria-labelledby="onboarding-title">
     <form id="onboarding-form" method="dialog">
       <div class="modal-brand"><span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M4 15.1 16 5l12 10.1v12a1.9 1.9 0 0 1-1.9 1.9H5.9A1.9 1.9 0 0 1 4 27.1z"/><path d="M12 29V17h8v12M2 15l14-12 14 12"/></svg></span><span>MENTOR INMOBILIARIO</span></div>
@@ -64,6 +66,20 @@
     </form>
   </dialog>
   <section id="auth-screen" class="auth-screen" aria-labelledby="auth-title">
+    <div class="login-hero" role="group" aria-label="Galería inmobiliaria">
+      <img class="login-hero__image" id="login-hero-image" src="/login/apartamento.webp" alt="Sala de un apartamento con ventanales hacia una ciudad entre montañas." width="768" height="1024" decoding="async" fetchpriority="high">
+      <div class="login-hero__content">
+        <p class="login-hero__kicker">MENTOR INMOBILIARIO <span></span> COLOMBIA</p>
+        <p class="login-hero__headline">Aprende a mirar<br class="login-hero__break"> una propiedad.</p>
+        <p class="login-hero__caption" id="login-hero-caption" aria-live="polite">01 / Apartamento · Interior</p>
+        <p class="login-hero__note">Escenas ilustrativas</p>
+      </div>
+      <div class="login-hero__controls" id="login-hero-controls" role="group" aria-label="Elegir imagen" hidden>
+        <button type="button" aria-label="Apartamento" aria-pressed="true" data-login-photo="apartment">01</button>
+        <button type="button" aria-label="Casa" aria-pressed="false" data-login-photo="house">02</button>
+      </div>
+      <span id="login-hero-status" class="sr-only" role="status"></span>
+    </div>
     <form id="auth-form" class="auth-card">
       <div class="modal-brand"><span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M4 15.1 16 5l12 10.1v12a1.9 1.9 0 0 1-1.9 1.9H5.9A1.9 1.9 0 0 1 4 27.1z"/><path d="M12 29V17h8v12M2 15l14-12 14 12"/></svg></span><span>MENTOR INMOBILIARIO</span></div>
       <p class="eyebrow">TU ESPACIO PERSONAL</p><h1 id="auth-title">Aprende a tu ritmo.</h1><p class="auth-intro">Inicia sesión o crea una cuenta para guardar tu avance de aprendizaje.</p>

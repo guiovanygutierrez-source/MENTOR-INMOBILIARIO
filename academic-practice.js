@@ -1,15 +1,15 @@
 /* Practice and self-check are intentionally separate from course quiz grades. */
 const ACADEMIC_QUIZ_VERSION = 'academic-review-v1';
 const ACADEMIC_QUIZ_FACTS = {
-  1:['El hogar busca dos habitaciones utilizables y un trayecto máximo de 35 minutos al trabajo. Solo tiene el anuncio de Olivo.'],
+  1:['El hogar busca dos habitaciones utilizables y un trayecto máximo de 35 minutos al trabajo. Solo tiene el anuncio del apartamento de práctica.'],
   2:['Anuncio A: $270 M y 68 m² privados; B: $287 M y 70 m² privados.','Anuncio C: $260 M y 65 m² privados; D: $275 M y 70 m² sin tipo de área indicado.'],
   3:['Cierre: $60 M de ahorros, $56 M de cuota inicial, $8,4 M de costos y $10 M de reserva mínima.','Mes base: ingreso $8 M, gastos y deudas $3,2 M, cuota $2.440.916 y otros costos de vivienda $0,5 M.','Mes adverso: ingreso $7 M y otros costos de vivienda $0,8 M. Cuota, gastos y deudas no cambian.'],
-  4:['Olivo es usado y su vendedor dice que es VIS sin aportar soporte. Lirio está sobre planos y su folleto dice VIP.'],
+  4:['El apartamento de práctica es usado y su vendedor dice que es VIS sin aportar soporte. Lirio está sobre planos y su folleto dice VIP.'],
   5:['El cierre con reserva tiene un faltante de $14,4 M. Se dice que hay $15 M preasignados, pero no hay soporte ni fecha de giro.'],
   6:['El anuncio no aclara el metraje. El vendedor afirma que reparó parte del piso y la imagen no permite verificar el trabajo.'],
-  7:['La unidad de Olivo es la 402. El extracto entregado identifica la 204, en la misma torre.'],
+  7:['La unidad del apartamento de práctica es la 402. El extracto entregado identifica la 204, en la misma torre.'],
   8:['Apartamento: precio $280 M, canon supuesto $2 M por mes, costos fijos $450.000 al mes y cuota de deuda con seguro de $1,25 M al mes.','Compara un año con 1 mes vacío y otro con 3 meses vacíos.'],
-  9:['Olivo se anuncia por $280 M. Aún falta aclarar área, parqueadero y reparación. Un asesor pide transferir un anticipo a un tercero.'],
+  9:['El apartamento de práctica se anuncia por $280 M. Aún falta aclarar área, parqueadero y reparación. Un asesor pide transferir un anticipo a un tercero.'],
   10:['Cierre: ahorro $60 M, cuota inicial $56 M, costos $8,4 M y reserva mínima $10 M.','Aún falta aclarar el metraje, el parqueadero y la reparación informada. La cuota viene de una simulación.']
 };
 function academicQuizFactsMarkup(id){
@@ -20,12 +20,12 @@ function academicQuizFactsMarkup(id){
 const OLIVO_PRACTICE = {
   6: {
     titulo:'De la visita a una decisión',
-    intro:'Tras visitar Olivo, practica con otro apartamento ficticio para comprobar si puedes trasladar el criterio.',
+    intro:'Tras el recorrido, usa otro apartamento ficticio para comprobar si puedes trasladar el criterio.',
     pasos:[{id:'transferencia-visita',pregunta:'Ves un balcón sin medir y un marco de ventana distinto. El asesor dice que cambiaron la ventana por filtraciones. ¿Qué debe quedar pendiente?',opciones:[
       {id:'solo-cotizacion',texto:'Pedir una cotización por la ventana y usar el área total del anuncio para comparar.',correcta:false,feedback:'Cotizar orienta el costo, pero no aclara el origen de la filtración ni qué incluye el área.'},
       {id:'verificacion',texto:'Pedir el área y su base, confirmar motivo y alcance de la reparación, y no dar esos puntos por resueltos antes de separar.',correcta:true,feedback:'Bien: distingues lo observado, lo que te informaron y lo que aún requiere evidencia.'},
       {id:'marco',texto:'Comprobar que el marco es nuevo y aceptar la explicación si el piso se ve seco.',correcta:false,feedback:'El aspecto actual no demuestra la causa ni que la filtración haya desaparecido.'}
-    ]},{id:'orden-y-evidencia',pregunta:'¿Qué secuencia distingue bien tres hitos de Olivo y su evidencia?',opciones:[
+    ]},{id:'orden-y-evidencia',pregunta:'¿Qué secuencia distingue bien tres hitos de la visita y su evidencia?',opciones:[
       {id:'entrega-primero',texto:'Llaves y acta → inscripción del inmueble → escritura.',correcta:false,feedback:'El acta describe la entrega; no prueba escritura ni inscripción. Los plazos de entrega se acuerdan por separado.'},
       {id:'certificado',texto:'Escritura → entrega con llaves → la entrega comprueba que el título ya quedó inscrito.',correcta:false,feedback:'Las llaves no prueban inscripción. Necesitas comprobarla en el folio del inmueble.'},
       {id:'pasos-clave',texto:'Escritura documentada → confirmar inscripción en el folio → comprobar entrega mediante acta, inventario y llaves.',correcta:true,feedback:'En la ruta del ejercicio identificas evidencia distinta para el título, la inscripción y la entrega, que tiene su propio calendario.'}
@@ -34,13 +34,13 @@ const OLIVO_PRACTICE = {
   },
   7: {
     titulo:'Una condición que puedas verificar',
-    intro:'Los datos de Olivo no quedan resueltos porque aparezcan en el anuncio. Convierte una discrepancia en una condición comprobable.',
+    intro:'Los datos del apartamento de práctica no quedan resueltos porque aparezcan en el anuncio. Convierte una discrepancia en una condición comprobable.',
     pasos:[{id:'condicion-documental',pregunta:'¿Qué condición aportaría evidencia sobre el parqueadero anunciado?',opciones:[
       {id:'foto',texto:'Que el vendedor envíe una foto del cupo marcado como privado.',correcta:false,feedback:'La foto ayuda a identificarlo, pero no prueba qué derecho se incluye.'},
       {id:'anuncio',texto:'Que el vendedor vuelva a publicar el anuncio e incluya un número de cupo.',correcta:false,feedback:'La publicación precisa la afirmación; todavía falta un soporte documental.'},
       {id:'documentos',texto:'Identificar el cupo y contrastar su soporte documental con lo que realmente se incluye en el negocio.',correcta:true,feedback:'Bien. Puedes identificar qué documento falta sin asumir que el parqueadero no existe o que ya se acreditó.'}
     ]}],
-    entregable:{titulo:'Registro documental',campos:[{id:'afirmacion',etiqueta:'Dato de Olivo que sigue pendiente',placeholder:'Elige el metraje o el parqueadero y señala qué afirma cada fuente.'},{id:'contraste',etiqueta:'Documento, responsable y momento de verificación',placeholder:'Indica qué pedirías y qué acción dejarías pendiente mientras no se compruebe.'}]}
+    entregable:{titulo:'Registro documental',campos:[{id:'afirmacion',etiqueta:'Dato del apartamento de práctica que sigue pendiente',placeholder:'Elige el metraje o el parqueadero y señala qué afirma cada fuente.'},{id:'contraste',etiqueta:'Documento, responsable y momento de verificación',placeholder:'Indica qué pedirías y qué acción dejarías pendiente mientras no se compruebe.'}]}
   }
 };
 const CAPSTONE_FIELDS = [
@@ -51,7 +51,7 @@ const CAPSTONE_FIELDS = [
 const CAPSTONE_COMPARE = [
   ['directos','Los tres precios publicados son comparables de cierre.','Distingue los anuncios del cierre, y considera si los otros inmuebles incluyen parqueadero.'],
   ['matices','Comparo precios publicados por m² privado y dejo fuera el anuncio sin base de área; ningún anuncio se toma como cierre.','Bien: comparas sobre una misma base, sin usar el dato de área ambigua ni convertir anuncios en transacciones verificadas.'],
-  ['anuncio','Uso los 78 m² del anuncio de Olivo porque todos los anuncios se refieren al área construida.','El anuncio no dice qué tipo de área reporta. Usa los 68 m² privados de la ficha didáctica y deja la diferencia pendiente.']
+  ['anuncio','Uso los 78 m² del anuncio del apartamento de práctica porque todos los anuncios se refieren al área construida.','El anuncio no dice qué tipo de área reporta. Usa los 68 m² privados de la ficha didáctica y deja la diferencia pendiente.']
 ];
 const CAPSTONE_EVIDENCE = [
   ['completo','El anuncio verifica los 78 m², el parqueadero y la reparación.','El anuncio y lo que dice el vendedor son afirmaciones que aún debes contrastar.'],
@@ -115,7 +115,7 @@ function academicHandoffMarkup(id){
   const relevant = id===9 ? [2,3] : [1,2,3,4,5,6,7,8,9];
   const evidence=academicOlivoHandoff();
   const labels={area:'Área por contrastar con un soporte',luz:'Luz observada; verificar según horario',piso:'Reparación informada, no confirmada',identidad:'Confirmar unidad y matrícula antes de usar un extracto',metraje:'Contrastar 78 m² sin tipo con 68 m² privados',parqueadero:'Pedir el soporte del derecho sobre el parqueadero'};
-  return `<details class="academic-handoff"><summary>Recuperar mis fichas de Olivo</summary>
+  return `<details class="academic-handoff"><summary>Recuperar mis fichas de práctica</summary>
     <p>Las fichas son de práctica. Si no guardaste alguna, puedes usar los valores y soportes de muestra de este módulo.</p>
     <ul>${[...evidence.visit,...evidence.documents].map(key=>`<li>${esc(labels[key])}</li>`).join('')||'<li>No hay visitas o verificaciones documentales guardadas en este navegador.</li>'}</ul>
     ${relevant.map(n=>{const a=academicPracticeFor(n); const draft=academicEntry(n).draft;const fields=(a?.entregable?.campos||[]).filter(field=>draft[field.id]);return `<div class="academic-handoff-sheet"><a href="#leccion/${n}">Módulo ${n}: ${esc(a?.entregable?.titulo||a?.titulo||'Ficha de práctica')}</a>${fields.length?`<dl>${fields.map(f=>`<dt>${esc(f.etiqueta)}</dt><dd>${esc(draft[f.id])}</dd>`).join('')}</dl>`:'<p>Sin borrador guardado.</p>'}</div>`;}).join('')}</details>`;
@@ -124,7 +124,7 @@ function olivoLearningStatus(){
   const draft=academicEntry(10).draft;
   const hasDraft=Object.values(draft).some(Boolean);
   const reviewed=hasDraft&&assessOlivoCapstone(draft).ready;
-  return `<section class="panel olivo-learning-status" aria-labelledby="olivo-learning-status-title"><h3 id="olivo-learning-status-title">Expediente Olivo</h3><p><strong>Ruta recorrida:</strong> ${completedCount()} de 10 módulos.</p><p><strong>Expediente revisado:</strong> ${reviewed?'Comprobaciones del ejercicio consignadas.':hasDraft?'Borrador pendiente de completar.':'Aún no hay un borrador revisado.'}</p>${isUnlocked(10)?'<a href="#leccion/10">Abrir el proyecto final</a>':'<p>Se abre en el módulo 10.</p>'}</section>`;
+  return `<section class="panel olivo-learning-status" aria-labelledby="olivo-learning-status-title"><h3 id="olivo-learning-status-title">Expediente del caso de práctica</h3><p><strong>Ruta recorrida:</strong> ${completedCount()} de 10 módulos.</p><p><strong>Expediente revisado:</strong> ${reviewed?'Comprobaciones del ejercicio consignadas.':hasDraft?'Borrador pendiente de completar.':'Aún no hay un borrador revisado.'}</p>${isUnlocked(10)?'<a href="#leccion/10">Abrir el proyecto final</a>':'<p>Se abre en el módulo 10.</p>'}</section>`;
 }
 function academicPracticeMarkup(id){
   const activity=academicPracticeFor(id);if(!activity)return '';
@@ -238,8 +238,8 @@ function olivoCapstoneMarkup(){
   const draft=academicEntry(10).draft, evidence=academicOlivoHandoff();
   const prior=Object.values(draft).some(Boolean);
   return `<section class="lesson-block academic-work" id="expediente-olivo" aria-labelledby="olivo-capstone-title">
-    <p class="apartment-tour-index">PROYECTO FINAL · CASO FICTICIO EN COP</p><h2 id="olivo-capstone-title">Expediente de decisión: apartamento Olivo</h2><p>Este es el proyecto final, no una pregunta de la evaluación. Completa el caso ficticio y revisa tu borrador con los criterios. Puedes concluir que conviene esperar.</p>
-    <details class="guided-visit-record"><summary>Retoma la evidencia de práctica de Olivo</summary><p>En este navegador: ${evidence.visit.length}/3 verificaciones de visita y ${evidence.documents.length}/3 discrepancias documentales revisadas. Son decisiones de práctica, no pruebas sobre un inmueble real. Puedes completar el proyecto aun sin fichas anteriores.</p><ul><li>El anuncio dice 78 m² sin indicar la base; el extracto didáctico dice 68 m² privados.</li><li>La reparación del piso fue informada; sigue pendiente de respaldo. El parqueadero se anuncia como privado; aún no se verificó qué derecho se incluye.</li></ul><p><a class="source-link" href="#leccion/6">Repasar visita</a> · <a class="source-link" href="#leccion/7">Repasar documentos</a></p></details>
+    <p class="apartment-tour-index">PROYECTO FINAL · CASO FICTICIO EN COP</p><h2 id="olivo-capstone-title">Expediente de decisión: apartamento de práctica</h2><p>Este es el proyecto final, no una pregunta de la evaluación. Completa el caso ficticio y revisa tu borrador con los criterios. Puedes concluir que conviene esperar.</p>
+    <details class="guided-visit-record"><summary>Retoma la evidencia del apartamento de práctica</summary><p>En este navegador: ${evidence.visit.length}/3 verificaciones de visita y ${evidence.documents.length}/3 discrepancias documentales revisadas. Son decisiones de práctica, no pruebas sobre un inmueble real. Puedes completar el proyecto aun sin fichas anteriores.</p><ul><li>El anuncio dice 78 m² sin indicar la base; el extracto didáctico dice 68 m² privados.</li><li>La reparación del piso fue informada; sigue pendiente de respaldo. El parqueadero se anuncia como privado; aún no se verificó qué derecho se incluye.</li></ul><p><a class="source-link" href="#leccion/6">Repasar visita</a> · <a class="source-link" href="#leccion/7">Repasar documentos</a></p></details>
     ${academicHandoffMarkup(10)}
     <div class="academic-evidence"><h3>Ficha para hacer el cálculo</h3><p>Precio anunciado: $280 millones. Ahorros: $60 millones; inicial: $56 millones; cierre estimado: $8,4 millones; reserva mínima: $10 millones. El escenario simulado en pesos ($224 millones a 20 años y 12,5 % EA) toma una cuota de $2.440.916 sin seguros. Ingresos netos: $8 millones al mes; otros gastos y deudas: $3,2 millones; costos recurrentes de vivienda: $500.000, no duplicados en la cuota ni en otros gastos. En el escenario adverso los ingresos bajan a $7 millones y los costos de vivienda suben a $800.000; cuota y otros gastos permanecen iguales. Puedes redondear saldos al millar más cercano.</p>
     <p><strong>Anuncios de práctica:</strong> A: $270 millones / 68 m² privados; B: $287 millones / 70 m² privados; C: $260 millones / 65 m² privados; D: $275 millones / 70 m² sin tipo de área. La microzona e inclusiones deben poder confirmarse; son precios pedidos, no cierres ni avalúos.</p></div>

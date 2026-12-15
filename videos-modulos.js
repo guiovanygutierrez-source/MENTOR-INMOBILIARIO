@@ -61,7 +61,7 @@ const LESSON_VIDEO_GUIDES = {
   },
   '08': {
     chapters: [[0,'La inversión'],[127,'Canon potencial'],[252,'Gastos y vacancia'],[339,'Operación y deuda'],[423,'Riesgos y escenarios']],
-    correction: 'Las cifras que usamos en Olivo son supuestos, no precios de mercado verificados. No restes dos veces la vacancia ni los seguros ya incluidos en la cuota.',
+    correction: 'Las cifras que usamos en el apartamento de práctica son supuestos, no precios de mercado verificados. No restes dos veces la vacancia ni los seguros ya incluidos en la cuota.',
     reading: ['Rendimiento bruto: canon potencial del año dividido por precio. Neto operativo: ingreso efectivo menos costos de operación. Flujo: neto operativo menos servicio de deuda.','Compara escenarios de vacancia. Un buen bruto puede coexistir con un flujo negativo y ninguno de los dos garantiza el retorno total.'],
   },
   '09': {
@@ -150,8 +150,8 @@ function lessonVideoCard(moduleId) {
           Tu navegador no puede reproducir este video. Actualiza el navegador para continuar.
           <track kind="captions" srclang="es" label="Español (automáticos)" src="${esc(caption)}">
         </video>
-        ${[2,3,8].includes(moduleId)?`<p class="lesson-video-practice"><a class="button button-outline button-small" href="#herramientas/${{2:'propiedades',3:'compra',8:'inversion'}[moduleId]}">Probar el caso Olivo en la herramienta</a></p>`:''}
-        ${moduleId===6?'<p class="lesson-video-practice">Hacia 1:30 empieza la visita del inmueble. Después, <a href="#visita-practica" data-scroll-visit>practica con el apartamento Olivo</a>.</p>':moduleId===7&&index===0?'<p class="lesson-video-practice">Después de la cápsula, <a href="#documentos-olivo" data-scroll-visit>contrasta los documentos del apartamento Olivo</a>.</p>':''}
+        ${[2,3,8].includes(moduleId)?`<p class="lesson-video-practice"><a class="button button-outline button-small" href="#herramientas/${{2:'propiedades',3:'compra',8:'inversion'}[moduleId]}">Probar el caso ficticio en la herramienta</a></p>`:''}
+        ${moduleId===6?'<p class="lesson-video-practice">Hacia 1:30 empieza la visita del inmueble. Después, <a href="#visita-practica" data-scroll-visit>haz el recorrido interactivo</a>.</p>':moduleId===7&&index===0?'<p class="lesson-video-practice">Después de la cápsula, <a href="#documentos-olivo" data-scroll-visit>contrasta los documentos del apartamento de práctica</a>.</p>':''}
       </div>
     </section>`;
   }).join('');

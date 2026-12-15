@@ -188,7 +188,8 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
       assert.match(page, /Abrir revisión documental/);
       assert.match(page, /data-olivo-lab="documents"/);
       assert.ok(page.indexOf('Estudio de títulos') < page.indexOf('id="documentos-olivo"'));
-      assert.match(page, /contrasta los documentos del apartamento Olivo/);
+      assert.match(page, /contrasta los documentos del apartamento de práctica/);
+      assert.doesNotMatch(page, /\bOlivo\b/);
     }else{
       assert.doesNotMatch(page, /data-apartment-tour-host/);
     }
