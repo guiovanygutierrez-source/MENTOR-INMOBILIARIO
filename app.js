@@ -85,22 +85,7 @@ function dashboard(){
  const goal=profile.objective==='invertir'?'Analizar una inversión inmobiliaria':profile.objective==='vivir'?'Prepararte para comprar tu hogar':'Aprender a decidir antes de comprar';
  const ask=esc(`Ayúdame a entender de forma práctica el siguiente paso: ${next.title}.`);
  return `<div class="field-notebook dashboard-dossier">
-  <section class="dossier-cover" aria-labelledby="dossier-title">
-   <div class="dossier-cover-copy">
-    <p class="dossier-kicker"><span class="dossier-kicker-rule"></span> MENTOR INMOBILIARIO / MI APRENDIZAJE</p>
-    <h1 id="dossier-title">Expediente de compra</h1>
-    <p class="dossier-goal">${esc(goal)}. De la primera comparación a la visita y los documentos.</p>
-    <div class="dossier-next">
-     <p class="dossier-kicker">${finished?'RUTA COMPLETADA':'TU SIGUIENTE PASO'} <span>·</span> MÓDULO ${String(next.id).padStart(2,'0')}</p>
-     <p class="dossier-next-title">${esc(next.title)}</p>
-     <a class="button button-primary dossier-continue" href="#leccion/${next.id}">${finished?'Revisar el módulo final':'Continuar mi ruta'} <span aria-hidden="true">→</span></a>
-    </div>
-   </div>
-   <figure class="dossier-cover-figure">
-    <img src="/inicio/sala-expediente.webp" srcset="/inicio/sala-expediente-movil.webp 720w, /inicio/sala-expediente.webp 1200w" sizes="(max-width: 700px) 96vw, (max-width: 1020px) 75vw, 49vw" width="1200" height="800" fetchpriority="high" decoding="async" alt="Sala del apartamento ficticio con luz natural y un paso abierto hacia el comedor.">
-    <figcaption><span>01 / SALA</span><span>Apartamento de práctica · Imagen ilustrativa</span></figcaption>
-   </figure>
-  </section>
+  ${learningWalk({goal:esc(goal),nextId:next.id,nextTitle:esc(next.title),finished,comparable:isUnlocked(2)})}
   ${dashboardFieldNotes()}
   <section class="dashboard-progress"><div class="section-head"><h2>Tu avance</h2><a href="#ruta" class="text-link">Ver los 10 módulos →</a></div><div class="progress-line-panel"><div><strong>${completed} de ${MODULES.length} módulos completados</strong><p>${finished?'Puedes repasar cualquier módulo y consultar tu expediente.':'Cada evaluación aprobada abre el siguiente paso.'}</p></div><div class="progress-track" role="progressbar" aria-label="Progreso de aprendizaje" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progressPct()}"><div class="progress-fill" style="width:${progressPct()}%"></div></div><span>${progressPct()}%</span></div></section>
   ${olivoLearningStatus()}${learningPathPreview()}${savedLessonsPanel()}${achievementsPanel()}${activityPanel()}
