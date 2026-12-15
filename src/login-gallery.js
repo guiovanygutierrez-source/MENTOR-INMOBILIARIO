@@ -15,11 +15,12 @@ if (screen && track && film) {
   const detail = film.querySelector('#login-film-detail');
   const hint = film.querySelector('#login-film-hint');
   const skip = film.querySelector('#login-film-skip');
+  const replay = screen.querySelector('#login-replay-tour');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const ready = new WeakSet();
   const requested = new WeakSet();
   const captions = [
-    ['01 / FACHADA', 'Aprende a mirar\nuna propiedad.', 'Una visita ilustrativa. El inmueble es ficticio.', 'Desplázate para entrar ↓'],
+    ['01 / FACHADA · CASA FICTICIA', 'Aprende a mirar\nuna propiedad.', 'Practica cómo inspeccionar, comparar y decidir antes de comprar vivienda en Colombia.', 'Desplázate para entrar ↓'],
     ['02 / ENTRADA', 'Cruza la entrada.', 'Sigue el camino hasta cruzar el umbral.', 'Sigue hacia la sala ↓'],
     ['03 / SALA', 'Mira hacia la luz.', 'Ves luz en esta escena. ¿Cómo comprobarías si también entra por la mañana?', 'Recorrido completo'],
   ];
@@ -30,8 +31,20 @@ if (screen && track && film) {
   };
   let frame = 0;
   let lastScene = -1;
-  let bypass = false;
+  let welcomeMode = document.documentElement.dataset.loginWelcome === 'form' ? 'form' : 'tour';
+  let remembered = welcomeMode === 'form';
   let wasVisible = false;
+
+  function rememberVisit() {
+    if (remembered) return;
+    try { localStorage.setItem('mentor-login-visit-v1','seen'); } catch {}
+    remembered = true;
+  }
+  function setWelcome(mode) {
+    welcomeMode = mode;
+    document.documentElement.dataset.loginWelcome = mode;
+    if (replay) replay.hidden = mode !== 'form';
+  }
 
   function markFrame() {
     if (!frame) frame = requestAnimationFrame(render);
@@ -56,9 +69,13 @@ if (screen && track && film) {
   function render() {
     frame = 0;
     const visible = document.body.classList.contains('auth-required') && !screen.classList.contains('hidden');
-    if (!visible && wasVisible) bypass = false;
+    if (!visible && wasVisible) {
+      rememberVisit();
+      setWelcome('form');
+    }
     wasVisible = visible;
-    const motion = visible && !reduced.matches && !bypass;
+    if (visible && welcomeMode === 'tour') requestScene(facade);
+    const motion = visible && !reduced.matches && welcomeMode === 'tour';
     screen.classList.toggle('cinematic-enabled', motion);
     if (!motion) {
       film.style.setProperty('--tour-progress', 0);
@@ -84,6 +101,7 @@ if (screen && track && film) {
     door.style.transform = 'translate3d('+(-5*b)+'%,'+(-4*b)+'%,0) scale('+(1.035+.37*b)+')';
     room.style.transform = 'translate3d('+(3*(1-c))+'%,'+(-2*c)+'%,0) scale('+(1.075+.17*c)+')';
     const composited = doorFade > 0 && paintDoorway?.(door,ready.has(room) ? room : null,p);
+    if (p > .90 && roomFade > .9) rememberVisit();
     portal.style.opacity = composited ? doorFade : 0;
     door.style.opacity = composited ? 0 : doorFade;
     room.style.opacity = composited ? 0 : roomFade;
@@ -95,11 +113,19 @@ if (screen && track && film) {
     const email = document.querySelector('#auth-email');
     if (!email) return;
     event.preventDefault();
-    bypass = true;
+    rememberVisit();
+    setWelcome('form');
     render();
     email.focus({preventScroll:true});
     email.scrollIntoView({block:'center',behavior:'instant'});
   });
+  replay?.addEventListener('click', () => {
+    setWelcome('tour');
+    window.scrollTo({top:0,behavior:'instant'});
+    render();
+    title.focus({preventScroll:true});
+  });
+  setWelcome(welcomeMode);
   window.addEventListener('scroll', markFrame, {passive:true});
   window.addEventListener('resize', markFrame, {passive:true});
   reduced.addEventListener('change', markFrame);

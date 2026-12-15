@@ -9,7 +9,23 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="olivo-first-look.css">
   <link rel="stylesheet" href="premium.css?v=20261215-revision">
-  <link rel="stylesheet" href="/login/portada.css?v=umbral">
+  <link rel="stylesheet" href="/login/portada.css?v=bienvenida">
+  <script>
+    (() => {
+      try {
+        if (new URLSearchParams(location.search).get('visita') !== '1' &&
+            localStorage.getItem('mentor-login-visit-v1') === 'seen') {
+          document.documentElement.dataset.loginWelcome = 'form';
+          return;
+        }
+      } catch {}
+      const photo = document.createElement('link');
+      photo.rel = 'preload';
+      photo.as = 'image';
+      photo.href = '/login/casa.webp';
+      document.head.append(photo);
+    })();
+  </script>
   <script src="core.js?v=20261124" defer></script>
   <script src="lecciones-ampliadas.js?v=20261215-revision" defer></script>
   <script src="academic-review.js?v=20261215-revision" defer></script>
@@ -69,7 +85,8 @@
     <div class="login-film-track" id="login-film-track">
       <section class="login-film" id="login-film" aria-label="Visita ilustrativa: de la fachada a la sala">
         <div class="login-film__scenes">
-          <img id="login-scene-facade" class="login-film__image login-film__image--facade" src="/login/casa.webp" alt="Fachada de una casa contemporánea con madera y jardín, al atardecer." width="768" height="1024" decoding="async" fetchpriority="high">
+          <img id="login-scene-facade" class="login-film__image login-film__image--facade" data-src="/login/casa.webp" alt="Fachada de una casa contemporánea con madera y jardín, al atardecer." width="768" height="1024" decoding="async" fetchpriority="high">
+          <noscript><img class="login-film__image login-film__image--facade" src="/login/casa.webp" alt="Fachada de una casa contemporánea con madera y jardín, al atardecer." width="768" height="1024"></noscript>
           <img id="login-scene-door" class="login-film__image login-film__image--door" alt="" width="768" height="1024" data-src="/login/casa-entrada.webp" decoding="async" aria-hidden="true">
           <img id="login-scene-room" class="login-film__image login-film__image--room" alt="" width="768" height="1024" data-src="/login/casa-sala.webp" decoding="async" aria-hidden="true">
           <canvas class="login-film__portal" id="login-film-portal" aria-hidden="true"></canvas>
@@ -79,9 +96,9 @@
           <a class="login-film__skip" id="login-film-skip" href="#auth-email">Ir a iniciar sesión</a>
         </div>
         <div class="login-film__copy">
-          <p class="login-film__stage" id="login-film-stage" aria-hidden="true">01 / FACHADA</p>
-          <p class="login-film__headline" id="login-film-headline">Aprende a mirar<br> una propiedad.</p>
-          <p class="login-film__detail" id="login-film-detail">Una visita ilustrativa. El inmueble es ficticio.</p>
+          <p class="login-film__stage" id="login-film-stage" aria-hidden="true">01 / FACHADA · CASA FICTICIA</p>
+          <p class="login-film__headline" id="login-film-headline" tabindex="-1">Aprende a mirar<br> una propiedad.</p>
+          <p class="login-film__detail" id="login-film-detail">Practica cómo inspeccionar, comparar y decidir antes de comprar vivienda en Colombia.</p>
           <div class="login-film__guide" aria-hidden="true">
             <span id="login-film-hint">Desplázate para entrar <b>↓</b></span>
             <div class="login-film__progress"><i></i></div>
@@ -98,6 +115,7 @@
       <button class="auth-switch" id="auth-switch" type="button">¿No tienes cuenta? Crear cuenta</button>
       <p class="auth-message" id="auth-message" role="status" aria-live="polite">Conectando con Supabase…</p>
       <p class="privacy-note">Tu avance académico se guarda en tu cuenta. No compartas tu contraseña.</p>
+      <button type="button" id="login-replay-tour" class="login-replay-tour" aria-controls="login-film-track" hidden>Volver a recorrer la casa <span aria-hidden="true">↗</span></button>
     </form>
   </section>
 </body>

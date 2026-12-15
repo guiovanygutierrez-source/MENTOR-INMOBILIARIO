@@ -84,3 +84,19 @@ body.auth-required #auth-screen {
 
 .login-film__portal { position:absolute; display:block; inset:0; width:100%; height:100%; opacity:0; }
 @media(prefers-reduced-motion:reduce) { .login-film__portal { display:none; } }
+
+/* On this browser, keep sign-in first after a visit or an explicit skip. */
+.login-film__image[data-src]:not([src]) { visibility:hidden; }
+html[data-login-welcome="form"] body.auth-required #auth-screen {
+  grid-template-columns:minmax(0,1fr); align-content:center;
+}
+html[data-login-welcome="form"] .login-film-track { display:none; }
+html[data-login-welcome="form"] #auth-form { margin-block-start:0; position:static; }
+.login-replay-tour {
+  width:100%; min-height:44px; margin-top:14px; padding:7px 12px;
+  border:1px solid #52677e; border-radius:6px; background:#102033;
+  color:#e6f5ff; font-weight:700; font-size:13px; text-align:center;
+}
+.login-replay-tour[hidden] { display:none; }
+.login-replay-tour:hover { background:#203951; }
+.login-replay-tour span { margin-inline-start:3px; }
