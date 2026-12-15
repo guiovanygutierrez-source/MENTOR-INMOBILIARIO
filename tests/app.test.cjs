@@ -180,6 +180,14 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
 
   assert.match(vm.runInContext('propertyLabMarkup()',context),/prop-lab/);
   assert.match(vm.runInContext('investmentLabMarkup()',context),/inv-lab/);
+  const investmentUser={price:'310.000.000',monthlyRent:'2.800.000',vacantMonths:'3',monthlyOperatingCosts:'500.000',monthlyDebtPayment:'1.800.000',investedCapital:''};
+  const evaluateInvestment=changes=>vm.runInContext('investmentFormScenario('+JSON.stringify({...investmentUser,...changes})+')',context);
+  assert.equal(evaluateInvestment({}).scenario.annualCashFlow,-2400000);
+  assert.equal(evaluateInvestment({vacantMonths:'0'}).scenario.annualCashFlow,6000000);
+  assert.equal(evaluateInvestment({vacantMonths:''}).scenario,null);
+  assert.equal(evaluateInvestment({vacantMonths:'13'}).scenario,null);
+  assert.equal(evaluateInvestment({monthlyRent:'0'}).scenario.annualCashFlow,-27600000);
+
   const routeMarkup = api.routePage();
   assert.match(routeMarkup, /Proyecto final/);
   assert.equal((routeMarkup.match(/data-route-phase=/g)||[]).length,3);
