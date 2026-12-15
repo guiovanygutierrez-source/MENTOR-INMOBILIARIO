@@ -66,19 +66,38 @@
     </form>
   </dialog>
   <section id="auth-screen" class="auth-screen" aria-labelledby="auth-title">
-    <div class="login-hero" role="group" aria-label="Galería inmobiliaria">
-      <img class="login-hero__image" id="login-hero-image" src="/login/apartamento.webp" alt="Sala de un apartamento con ventanales hacia una ciudad entre montañas." width="768" height="1024" decoding="async" fetchpriority="high">
-      <div class="login-hero__content">
-        <p class="login-hero__kicker">MENTOR INMOBILIARIO <span></span> COLOMBIA</p>
-        <p class="login-hero__headline">Aprende a mirar<br class="login-hero__break"> una propiedad.</p>
-        <p class="login-hero__caption" id="login-hero-caption" aria-live="polite">01 / Apartamento · Interior</p>
-        <p class="login-hero__note">Escenas ilustrativas</p>
+    <div class="login-tour">
+      <div class="login-hero" id="login-hero" data-scene="house" role="group" aria-label="Galería y visita de práctica">
+        <img class="login-hero__image" id="login-hero-image" src="/login/casa.webp" alt="Casa contemporánea de dos pisos con celosías de madera y un jardín al atardecer." width="768" height="1024" decoding="async" fetchpriority="high">
+        <button class="login-tour__pin" id="login-tour-window" type="button" aria-controls="login-tour-exercise" aria-expanded="false" hidden><span aria-hidden="true">+</span> Inspeccionar ventanal</button>
+        <div class="login-hero__content">
+          <p class="login-hero__kicker">MENTOR INMOBILIARIO <span></span> COLOMBIA</p>
+          <p class="login-hero__headline">Aprende a mirar<br class="login-hero__break"> una propiedad.</p>
+          <p class="login-hero__caption" id="login-hero-caption" aria-live="polite">Casa · Fachada</p>
+          <p class="login-hero__note">Caso ficticio · Visita opcional</p>
+          <div class="login-hero__controls" id="login-hero-controls" role="group" aria-label="Elegir vista" hidden>
+            <button type="button" aria-pressed="true" data-login-photo="house">Casa</button>
+            <button type="button" aria-pressed="false" data-login-photo="apartment">Apartamento</button>
+            <button type="button" class="login-tour__start" id="login-tour-start" data-login-photo="inside">Entrar a la casa <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+        <p id="login-hero-status" class="login-tour__status" role="status"></p>
       </div>
-      <div class="login-hero__controls" id="login-hero-controls" role="group" aria-label="Elegir imagen" hidden>
-        <button type="button" aria-label="Apartamento" aria-pressed="true" data-login-photo="apartment">01</button>
-        <button type="button" aria-label="Casa" aria-pressed="false" data-login-photo="house">02</button>
-      </div>
-      <span id="login-hero-status" class="sr-only" role="status"></span>
+      <section class="login-tour__exercise" id="login-tour-exercise" aria-labelledby="login-tour-title" hidden>
+        <div class="login-tour__exercise-head">
+          <div><p class="login-hero__kicker">UNA DECISIÓN DE VISITA</p><h2 id="login-tour-title" tabindex="-1">¿Qué te dice el ventanal?</h2></div>
+          <button type="button" id="login-tour-close" class="login-tour__secondary" aria-label="Cerrar ejercicio">Cerrar</button>
+        </div>
+        <p>En la foto hay luz de afuera y lámparas encendidas. ¿Qué harías antes de decir que la sala recibe buena luz natural todo el día?</p>
+        <fieldset class="login-tour__choices">
+          <legend class="sr-only">Escoge una respuesta</legend>
+          <button type="button" data-entrance-answer="photo" aria-pressed="false">Dar por hecho que es luminosa porque la foto se ve clara.</button>
+          <button type="button" data-entrance-answer="evidence" aria-pressed="false">Revisar la orientación y observar la sala a distintas horas, con las lámparas apagadas.</button>
+          <button type="button" data-entrance-answer="size" aria-pressed="false">Confiar en que el tamaño del ventanal basta.</button>
+        </fieldset>
+        <p class="login-tour__feedback" id="login-tour-feedback" role="status" aria-live="polite"></p>
+        <button type="button" class="login-tour__secondary" id="login-tour-to-auth">Ir al inicio de sesión →</button>
+      </section>
     </div>
     <form id="auth-form" class="auth-card">
       <div class="modal-brand"><span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M4 15.1 16 5l12 10.1v12a1.9 1.9 0 0 1-1.9 1.9H5.9A1.9 1.9 0 0 1 4 27.1z"/><path d="M12 29V17h8v12M2 15l14-12 14 12"/></svg></span><span>MENTOR INMOBILIARIO</span></div>
