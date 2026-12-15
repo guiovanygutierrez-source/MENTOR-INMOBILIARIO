@@ -59,7 +59,7 @@ body.auth-required #auth-screen {
   body.auth-required #auth-screen {
     --film-top:12px;
     --film-window:clamp(244px,44svh,385px);
-    --film-run:clamp(264px,48svh,392px);
+    --film-run:clamp(224px,39svh,330px);
     grid-template-columns:minmax(0,1fr); gap:12px; padding:12px 12px 20px;
   }
   .login-film-track { width:min(100%,520px); justify-self:center; }
@@ -81,3 +81,6 @@ body.auth-required #auth-screen {
   .login-film__image--facade { opacity:1 !important; }
 }
 .login-film__headline { white-space:pre-line; }
+
+.login-film__portal { position:absolute; display:block; inset:0; width:100%; height:100%; opacity:0; }
+@media(prefers-reduced-motion:reduce) { .login-film__portal { display:none; } }

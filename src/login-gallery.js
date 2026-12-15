@@ -1,3 +1,5 @@
+import {makeDoorwayRenderer} from './login-portal.js';
+
 const screen = document.querySelector('#auth-screen');
 const track = document.querySelector('#login-film-track');
 const film = document.querySelector('#login-film');
@@ -6,6 +8,8 @@ if (screen && track && film) {
   const facade = film.querySelector('#login-scene-facade');
   const door = film.querySelector('#login-scene-door');
   const room = film.querySelector('#login-scene-room');
+  const portal = film.querySelector('#login-film-portal');
+  const paintDoorway = makeDoorwayRenderer(portal);
   const stage = film.querySelector('#login-film-stage');
   const title = film.querySelector('#login-film-headline');
   const detail = film.querySelector('#login-film-detail');
@@ -16,8 +20,8 @@ if (screen && track && film) {
   const requested = new WeakSet();
   const captions = [
     ['01 / FACHADA', 'Aprende a mirar\nuna propiedad.', 'Una visita ilustrativa. El inmueble es ficticio.', 'Desplázate para entrar ↓'],
-    ['02 / ENTRADA', 'Cruza la entrada.', 'Fíjate en el acceso desde el jardín hasta la puerta.', 'Sigue hacia la sala ↓'],
-    ['03 / SALA', 'Mira hacia la luz.', 'Una imagen no te dice cómo cambia la luz natural durante el día. En una visita, vuelve a otra hora.', 'Recorrido completo'],
+    ['02 / ENTRADA', 'Cruza la entrada.', 'Sigue el camino hasta cruzar el umbral.', 'Sigue hacia la sala ↓'],
+    ['03 / SALA', 'Mira hacia la luz.', 'Ves luz en esta escena. ¿Cómo comprobarías si también entra por la mañana?', 'Recorrido completo'],
   ];
   const clamp = n => Math.max(0, Math.min(1, n));
   const smooth = (a, b, p) => {
@@ -58,7 +62,7 @@ if (screen && track && film) {
     screen.classList.toggle('cinematic-enabled', motion);
     if (!motion) {
       film.style.setProperty('--tour-progress', 0);
-      for (const image of [facade, door, room]) image.removeAttribute('style');
+      for (const image of [facade, door, room, portal]) image.removeAttribute('style');
       showCaption(0);
       return;
     }
@@ -79,8 +83,10 @@ if (screen && track && film) {
     facade.style.transform = 'translate3d('+(-17*a)+'%,'+(-7*a)+'%,0) scale('+(1+(.68*a))+')';
     door.style.transform = 'translate3d('+(-5*b)+'%,'+(-4*b)+'%,0) scale('+(1.035+.37*b)+')';
     room.style.transform = 'translate3d('+(3*(1-c))+'%,'+(-2*c)+'%,0) scale('+(1.075+.17*c)+')';
-    door.style.opacity = doorFade;
-    room.style.opacity = roomFade;
+    const composited = doorFade > 0 && paintDoorway?.(door,ready.has(room) ? room : null,p);
+    portal.style.opacity = composited ? doorFade : 0;
+    door.style.opacity = composited ? 0 : doorFade;
+    room.style.opacity = composited ? 0 : roomFade;
     // Keep the last available image visible on slow or failed image requests.
     showCaption(roomFade >= .52 ? 2 : doorFade >= .52 ? 1 : 0);
   }
