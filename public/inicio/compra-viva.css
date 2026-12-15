@@ -56,3 +56,19 @@
 @media(max-width:770px){.buy3-grid{grid-template-columns:1fr}.buy3-head h2{font-size:clamp(1.65rem,5.65vw,2.65rem)}}
 @media(max-width:420px){.buy3-head{display:grid;gap:2px}.buy3-jump{max-width:100%;justify-self:start;text-align:left;padding:4px 0}.buy3-index{font-size:.61rem}.buy3-model-head{font-size:.54rem}}
 @media(prefers-reduced-motion:no-preference){.buy3:not([data-still="true"]) :is(.buy3-rail>i,.buy3-month-track i){transition:width .22s ease}}
+
+/* Fixed fallback, actual 3D depth rendering and photographic reference are distinct views. */
+.buy3-model{position:relative;aspect-ratio:600/345;min-width:0;cursor:default}
+.buy3-model[data-view="orbit"][data-gpu="ready"]{cursor:grab}
+.buy3-model[data-view="orbit"][data-gpu="ready"]:active{cursor:grabbing}
+.buy3-depth-render,.buy3-reference-view,.buy3-plan-view{position:absolute;inset:0;width:100%;height:100%}
+.buy3-render-canvas{display:block;width:100%;height:100%;pointer-events:none}
+.buy3-depth-render,.buy3-reference-view{visibility:hidden;pointer-events:none}
+.buy3-model[data-view="orbit"][data-gpu="ready"] .buy3-depth-render{visibility:visible}
+.buy3-model[data-view="reference"] .buy3-reference-view{visibility:visible}
+.buy3-model[data-view="reference"] .buy3-plan-view,.buy3-model[data-view="orbit"][data-gpu="ready"] .buy3-plan-view{visibility:hidden}
+.buy3-reference-view img{width:100%;height:100%;object-fit:cover;object-position:center 53%}
+.buy3-view-choice{display:flex;flex-wrap:wrap;gap:4px;padding:5px 8px;border-bottom:1px solid #456478}
+.buy3-view-choice button{cursor:pointer;border:1px solid #668396;border-radius:4px;padding:5px 8px;min-height:44px;color:#ddebeb;background:#142e42;font:inherit;font-size:.75rem;line-height:1.16}
+.buy3-model-tools button:disabled{opacity:.56;cursor:not-allowed}
+.buy3-model-caption[data-buy3-render-status]{margin-bottom:0}

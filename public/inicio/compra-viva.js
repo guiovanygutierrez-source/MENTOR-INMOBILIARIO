@@ -98,20 +98,23 @@ function buyingStudioMarkup(){
   <div class="buy3-grid">
    <div class="buy3-model-card">
     <div class="buy3-model-head"><span>01 / APARTAMENTO DE PRÁCTICA</span><span data-buy3-camera-label>VISTA GENERAL</span></div>
-    <div class="buy3-model" data-buy3-model aria-label="Maqueta tridimensional esquemática del apartamento. Usa los botones para girarla.">
-     <svg viewBox="0 0 600 345" aria-hidden="true" focusable="false">
-      <defs>
-       <pattern id="buy3-gridpaper" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M23 0H0V23" fill="none" stroke="#78a5b7" stroke-opacity=".19" stroke-width="1"/></pattern>
-       <radialGradient id="buy3-shadow"><stop stop-color="#09131d" stop-opacity=".85"/><stop offset="1" stop-color="#09131d" stop-opacity="0"/></radialGradient>
-      </defs>
-      <path d="M0 0h600v345H0Z" fill="url(#buy3-gridpaper)"/>
-      <ellipse cx="300" cy="230" rx="242" ry="83" fill="url(#buy3-shadow)"/>
-      <path d="M26 298h88m-88-6v12m88-12v12M490 298h84m-84-6v12m84-12v12" fill="none" stroke="#7da0af" stroke-opacity=".62"/>
-      <g data-buy3-scene>${buy3ModelMarkup()}</g>
-     </svg>
+    <div class="buy3-view-choice" role="group" aria-label="Vistas del apartamento">
+      <button type="button" data-buy3-view="orbit" aria-pressed="true">Maqueta 3D</button>
+      <button type="button" data-buy3-view="plan" aria-pressed="false">Plano 2D</button>
+      <button type="button" data-buy3-view="reference" aria-pressed="false">Interior de referencia</button>
     </div>
-    <div class="buy3-model-tools"><div role="group" aria-label="Girar la maqueta"><button type="button" data-buy3-turn="-1" aria-label="Girar a la izquierda">↶</button><button type="button" data-buy3-turn="1" aria-label="Girar a la derecha">↷</button><button type="button" data-buy3-turn="0">Centrar vista</button></div><label><input type="checkbox" data-buy3-still> Sin animación</label></div>
-    <p class="buy3-model-caption">Arrastra de lado a lado o usa las flechas. Maqueta ilustrativa, no a escala.</p>
+    <div class="buy3-model" data-buy3-model data-view="orbit" data-gpu="loading" aria-label="Visor del apartamento de práctica">
+     <svg class="buy3-plan-view" viewBox="0 0 600 345" aria-hidden="true" focusable="false">
+      <defs><pattern id="buy3-gridpaper" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M23 0H0V23" fill="none" stroke="#78a5b7" stroke-opacity=".19" stroke-width="1"/></pattern></defs>
+      <path d="M0 0h600v345H0Z" fill="url(#buy3-gridpaper)"/>
+      <g transform="translate(0 3)">${buy3ModelMarkup(0,1.56)}</g>
+      <path d="m109 55v-12m0 6h383m0-6v12M519 67h13m-7 0v231m-6 0h13" fill="none" stroke="#a9becc" stroke-opacity=".68"/>
+     </svg>
+     <div class="buy3-depth-render" data-buy3-render></div>
+     <picture class="buy3-reference-view"><source media="(max-width: 650px)" data-srcset="/inicio/sala-expediente-movil.webp"><img data-buy3-reference-img alt="Referencia ilustrativa: sala de un apartamento con grandes ventanales y mobiliario cálido." width="1200" height="800" decoding="async"></picture>
+    </div>
+    <div class="buy3-model-tools"><div role="group" aria-label="Girar la maqueta"><button type="button" data-buy3-turn="-1" disabled aria-label="Girar a la izquierda">↶</button><button type="button" data-buy3-turn="1" disabled aria-label="Girar a la derecha">↷</button><button type="button" data-buy3-turn="0" disabled>Centrar vista</button></div><label><input type="checkbox" data-buy3-still> Sin animación</label></div>
+    <p class="buy3-model-caption" data-buy3-render-status role="status">Preparando la vista 3D…</p><p class="buy3-model-caption">El plano y la imagen son ilustrativos. No corresponden a un plano medido.</p>
    </div>
    <div class="buy3-panel">
     <p class="buy3-index">02 / PRUEBA EL PRESUPUESTO</p>
@@ -141,20 +144,21 @@ if(typeof document!=='undefined'&&typeof window?.matchMedia==='function'){
  function buy3State(root){
   if(!buy3States.has(root)){
    buy3States.set(root,{yaw:.61,pitch:.56,desiredYaw:.61,desiredPitch:.56,month:'base',drag:null,raf:0,still:reducedBuy3.matches});
-   root.querySelector('[data-buy3-still]').checked=reducedBuy3.matches;
+   buy3States.get(root).still=root.querySelector('[data-buy3-still]').checked||reducedBuy3.matches;
   }
   return buy3States.get(root);
  }
  function buy3Camera(root,state,immediate=false){
   if(state.raf)cancelAnimationFrame(state.raf);
-  const model=root.querySelector('[data-buy3-scene]');
+  const model=root.querySelector('[data-buy3-model]');
   const frame=()=>{
    if(!root.isConnected)return;
    const y=state.desiredYaw-state.yaw,p=state.desiredPitch-state.pitch;
    const end=immediate||state.still||reducedBuy3.matches||Math.abs(y)+Math.abs(p)<.003;
    state.yaw=end?state.desiredYaw:state.yaw+y*.19;
    state.pitch=end?state.desiredPitch:state.pitch+p*.19;
-   model.innerHTML=buy3ModelMarkup(state.yaw,state.pitch);
+   model.dataset.yaw=String(state.yaw);model.dataset.pitch=String(state.pitch);
+   if(model.dataset.gpu==='ready')model.dispatchEvent(new CustomEvent('buy3:view',{detail:{yaw:state.yaw,pitch:state.pitch}}));
    state.raf=end?0:requestAnimationFrame(frame);
   };
   frame();
@@ -180,9 +184,26 @@ if(typeof document!=='undefined'&&typeof window?.matchMedia==='function'){
   if(announce)root.querySelector('[data-buy3-status]').textContent=`Faltante al cierre: ${buy3Money(v.gap)}. Margen en el mes ${state.month==='base'?'base':'difícil'}: ${buy3Money(v.margin)}.`;
  }
  document.addEventListener('click',e=>{
-  const button=e.target.closest('[data-buy3-normal],[data-buy3-turn],[data-buy3-open],[data-buy3-month]');
+  const button=e.target.closest('[data-buy3-normal],[data-buy3-turn],[data-buy3-open],[data-buy3-month],[data-buy3-view]');
   const root=button?.closest('.buy3');if(!root)return;
   const state=buy3State(root);
+  if(button.hasAttribute('data-buy3-view')){
+   const surface=root.querySelector('[data-buy3-model]'),view=button.dataset.buy3View;
+   surface.dataset.view=view;
+   for(const option of root.querySelectorAll('[data-buy3-view]'))option.setAttribute('aria-pressed',String(option===button));
+   for(const turn of root.querySelectorAll('[data-buy3-turn]'))turn.disabled=surface.dataset.gpu!=='ready'||view!=='orbit';
+   const camera=root.querySelector('[data-buy3-camera-label]');
+   camera.textContent=view==='reference'?'IMAGEN ILUSTRATIVA':view==='plan'?'VISTA SUPERIOR':root.dataset.budget==='true'?'VISTA DE PRESUPUESTO':'VISTA GENERAL';
+   if(view==='reference'){
+    const photograph=root.querySelector('[data-buy3-reference-img]');
+    if(!photograph.getAttribute('src')){
+     const source=root.querySelector('.buy3-reference-view source[data-srcset]');
+     if(source)source.srcset=source.dataset.srcset;
+     photograph.src='/inicio/sala-expediente.webp';
+    }
+   }
+   return;
+  }
   if(button.hasAttribute('data-buy3-normal')){
    const normal=document.getElementById('buy-price');
    normal?.focus({preventScroll:true});normal?.scrollIntoView({block:'center'});
@@ -194,7 +215,7 @@ if(typeof document!=='undefined'&&typeof window?.matchMedia==='function'){
    button.innerHTML=expanded?'Ocultar presupuesto <span aria-hidden="true">↑</span>':'Ver presupuesto <span aria-hidden="true">→</span>';
    root.querySelector('.buy3-budget').hidden=!expanded;
    root.dataset.budget=String(expanded);
-   root.querySelector('[data-buy3-camera-label]').textContent=expanded?'VISTA DE PRESUPUESTO':'VISTA GENERAL';
+   if(root.querySelector('[data-buy3-model]').dataset.view==='orbit')root.querySelector('[data-buy3-camera-label]').textContent=expanded?'VISTA DE PRESUPUESTO':'VISTA GENERAL';
    state.desiredYaw=expanded?.23:.61;state.desiredPitch=expanded?.77:.56;
    buy3Camera(root,state);return;
   }
@@ -220,7 +241,7 @@ if(typeof document!=='undefined'&&typeof window?.matchMedia==='function'){
  });
  document.addEventListener('pointerdown',e=>{
   if(e.button!==0||!e.isPrimary)return;
-  const surface=e.target.closest('[data-buy3-model]'),root=surface?.closest('.buy3');if(!root)return;
+  const surface=e.target.closest('[data-buy3-model]'),root=surface?.closest('.buy3');if(!root||surface.dataset.gpu!=='ready'||surface.dataset.view!=='orbit')return;
   const state=buy3State(root);state.drag={id:e.pointerId,x:e.clientX,start:state.desiredYaw};
   surface.setPointerCapture?.(e.pointerId);
  });

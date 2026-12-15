@@ -159,6 +159,11 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   assert.ok(vm.runInContext('buy3Result(360,"adverso").margin',context)<0);
   assert.notEqual(vm.runInContext('buy3ModelMarkup(.61,.56)',context),vm.runInContext('buy3ModelMarkup(.23,.77)',context));
   assert.match(vm.runInContext('buyingStudioMarkup()',context),/buy3-budget" id="buy3-budget" hidden/);
+  const studio3D=vm.runInContext('buyingStudioMarkup()',context);
+  assert.match(studio3D,/data-buy3-view="plan"/);
+  assert.match(studio3D,/data-buy3-render/);
+  assert.match(studio3D,/data-buy3-turn="-1" disabled/);
+
   const routeMarkup = api.routePage();
   assert.match(routeMarkup, /Proyecto final/);
   assert.equal((routeMarkup.match(/data-route-phase=/g)||[]).length,3);
