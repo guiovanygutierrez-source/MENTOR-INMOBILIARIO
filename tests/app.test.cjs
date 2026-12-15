@@ -156,6 +156,11 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   assert.match(routeMarkup, /Proyecto final/);
   assert.equal((routeMarkup.match(/data-route-phase=/g)||[]).length,3);
   assert.match(routeMarkup,/Respaldo de mi aprendizaje/);
+  assert.ok(routeMarkup.indexOf('route-explorer') < routeMarkup.indexOf('Respaldo de mi aprendizaje'));
+  assert.equal((routeMarkup.match(/data-route-drawing=/g)||[]).length,3);
+  const mobileNav=fs.readFileSync('index.html','utf8').split('mobile-studio-nav')[1];
+  assert.equal((mobileNav.match(/data-mobile-dest=/g)||[]).length,5);
+
   const blankDecision=vm.runInContext('capstoneDecisionSheet({})',context);
   assert.match(blankDecision,/Todavía no hay una decisión guardada/);
   const definedDecision=vm.runInContext('capstoneDecisionSheet({decision:"esperar",reserva:"14400000",razon:"<em>Mi cálculo</em>"})',context);

@@ -46,14 +46,15 @@
   <link rel="stylesheet" href="/inicio/edificio.css?v=1">
   <script src="/inicio/edificio.js?v=1" defer></script>
   <link rel="stylesheet" href="/inicio/ruta-estudio.css?v=1">
-  <script src="/inicio/ruta-estudio.js?v=1" defer></script>
+  <script src="/inicio/ruta-estudio.js?v=2" defer></script>
   <link rel="stylesheet" href="/inicio/herramientas-estudio.css?v=1">
   <script src="/inicio/herramientas-estudio.js?v=1" defer></script>
   <link rel="stylesheet" href="/interior/glosario.css?v=1">
   <script src="/interior/glosario.js?v=1" defer></script>
   <link rel="stylesheet" href="/inicio/mentor-desk.css?v=1">
   <script src="/inicio/mentor-desk.js?v=1" defer></script>
-  <script src="app.js?v=20261215-estudio" defer></script>
+  <link rel="stylesheet" href="/inicio/mentor-acabado.css?v=1">
+  <script src="app.js?v=20261215-acabado" defer></script>
   <script type="module" src="/src/visuals.jsx"></script>
   <script type="module" src="/src/login-gallery.js"></script>
 </head>
@@ -82,6 +83,13 @@
       <header class="topbar"><button class="mobile-menu" id="mobile-menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="sidebar">☰</button><div class="breadcrumb"><span>MENTOR</span><span class="crumb-divider">/</span><strong id="current-section">Mi aprendizaje</strong></div><div class="global-search"><label class="sr-only" for="global-search-input">Buscar lecciones, temas y herramientas</label><span aria-hidden="true">⌕</span><input id="global-search-input" type="search" placeholder="Buscar en Mentor…" autocomplete="off"><div id="global-search-results" class="hidden"></div></div><div class="topbar-right"><a class="top-mentor-link" href="#mentor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 13.5 9l6-2.5-2.5 6 6 1.5-6 1.5 2.5 6-6-2.5L12 25l-1.5-6L4.5 21.5 7 15.5 1 14l6-1.5-2.5-6L10.5 9z" transform="translate(1 -2) scale(.92)"/></svg><span>Mentor</span></a><span class="saved-state"><i></i> Progreso en tu cuenta</span><button class="top-avatar" id="top-avatar" aria-label="Abrir mi perfil">M</button></div></header>
       <div class="page-content" id="page-content" tabindex="-1"></div>
     </main>
+    <nav class="mobile-studio-nav" aria-label="Apartados principales">
+      <a href="#inicio" data-mobile-dest="inicio" aria-label="Mi aprendizaje"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Inicio</span></a>
+      <a href="#ruta" data-mobile-dest="ruta" aria-label="Ruta de aprendizaje"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span><span>Ruta</span></a>
+      <a href="#herramientas" data-mobile-dest="herramientas" aria-label="Herramientas"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 16l4-8 4 5 3-7 2 10"/><circle cx="10" cy="8" r="1"/><circle cx="14" cy="13" r="1"/></svg></span><span>Taller</span></a>
+      <a href="#glosario" data-mobile-dest="glosario" aria-label="Glosario"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H20v17H7.5A2.5 2.5 0 0 1 5 17.5zM5 6h15M9 10h7M9 14h7"/><path d="M5 17.5A2.5 2.5 0 0 1 7.5 15H20"/></svg></span><span>Glosario</span></a>
+      <a href="#mentor" data-mobile-dest="mentor" aria-label="Mi mentor"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 1.6 6.4L20 6l-2.4 6 6.4 1.6-6.4 1.6L20 21l-6.4-2.4L12 25l-1.6-6.4L4 21l2.4-6.4L0 13l6.4-1L4 6l6.4 2.4z" transform="translate(1 -1) scale(.92)"/></svg></span><span>Mentor</span></a>
+    </nav>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div id="experience-root" hidden></div>

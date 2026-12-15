@@ -17,13 +17,13 @@ const STUDY_MODULE_ACTIONS={
  10:'Cierra el caso: deja por escrito tu decisión, tus razones y tus condiciones.'
 };
 function routeStudioArt(){
- return `<svg class="route-studio-plan" viewBox="0 0 920 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+ return `<svg class="route-studio-plan" viewBox="0 0 920 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
  <defs><pattern id="route-studio-grid" width="27" height="27" patternUnits="userSpaceOnUse"><path d="M27 0H0V27" fill="none" stroke="#82a8c0" stroke-opacity=".18" stroke-width="1"/></pattern>
  <linearGradient id="route-studio-floor" x2="0" y2="1"><stop stop-color="#244757"/><stop offset="1" stop-color="#122a3b"/></linearGradient></defs>
  <path d="M0 0h920v300H0Z" fill="url(#route-studio-grid)"/>
- <g class="route-room route-room--preparar"><path d="m44 177 119-73 164 76-119 78Z" fill="url(#route-studio-floor)" stroke="#93b5c5"/><path d="M44 177v20l164 76v-15m0 15 119-78v-15M44 177v-55l119-73v55m0-55 70 33v39" fill="#1a3548" stroke="#91b8cd"/><path d="m81 171 74-46 88 42-72 47Zm19-4 54-32 47 21-54 33Z" fill="#2a4b58" stroke="#a1c4c8"/><path d="m208 212 35-21 15 7-35 21" fill="#f0bf83" opacity=".65"/></g>
- <g class="route-room route-room--verificar"><path d="m309 165 134-85 176 77-131 90Z" fill="url(#route-studio-floor)" stroke="#93b5c5"/><path d="M309 165v19l179 81v-18m0 18 131-90v-18M309 165v-56l134-85v56m0-56 86 38V116" fill="#1a3548" stroke="#91b8cd"/><path d="m357 156 70-45 108 49-71 47Z" fill="#1d3a4e" stroke="#a0c1cf"/><path d="m427 111 27 14v34m-96-6 71 33 78-52" fill="none" stroke="#80c7bf"/><path d="m500 198 36-24 14 7-36 25" fill="#f0bf83" opacity=".65"/></g>
- <g class="route-room route-room--decidir"><path d="m609 148 121-78 148 68-117 81Z" fill="url(#route-studio-floor)" stroke="#93b5c5"/><path d="M609 148v21l152 70v-20m0 20 117-80v-21M609 148V98l121-78v50m0-50 82 36v51" fill="#1a3548" stroke="#91b8cd"/><path d="m662 142 49-30 78 34-48 33Z" fill="#2b4c57" stroke="#a3c1cf"/><path d="m670 143 32-20 29 13-31 21Zm39 4 23-15 26 12-22 15Z" fill="#d8b18a" stroke="#f1cc9c"/></g>
+ <g class="route-room route-room--preparar" data-route-drawing="preparar"><path d="m44 177 119-73 164 76-119 78Z" fill="url(#route-studio-floor)" stroke="#93b5c5"/><path d="M44 177v20l164 76v-15m0 15 119-78v-15M44 177v-55l119-73v55m0-55 70 33v39" fill="#1a3548" stroke="#91b8cd"/><path d="m81 171 74-46 88 42-72 47Zm19-4 54-32 47 21-54 33Z" fill="#2a4b58" stroke="#a1c4c8"/><path d="m208 212 35-21 15 7-35 21" fill="#f0bf83" opacity=".65"/></g>
+ <g class="route-room route-room--verificar" data-route-drawing="verificar"><path d="m309 165 134-85 176 77-131 90Z" fill="url(#route-studio-floor)" stroke="#93b5c5"/><path d="M309 165v19l179 81v-18m0 18 131-90v-18M309 165v-56l134-85v56m0-56 86 38V116" fill="#1a3548" stroke="#91b8cd"/><path d="m357 156 70-45 108 49-71 47Z" fill="#1d3a4e" stroke="#a0c1cf"/><path d="m427 111 27 14v34m-96-6 71 33 78-52" fill="none" stroke="#80c7bf"/><path d="m500 198 36-24 14 7-36 25" fill="#f0bf83" opacity=".65"/></g>
+ <g class="route-room route-room--decidir" data-route-drawing="decidir"><path d="m609 148 121-78 148 68-117 81Z" fill="url(#route-studio-floor)" stroke="#93b5c5"/><path d="M609 148v21l152 70v-20m0 20 117-80v-21M609 148V98l121-78v50m0-50 82 36v51" fill="#1a3548" stroke="#91b8cd"/><path d="m662 142 49-30 78 34-48 33Z" fill="#2b4c57" stroke="#a3c1cf"/><path d="m670 143 32-20 29 13-31 21Zm39 4 23-15 26 12-22 15Z" fill="#d8b18a" stroke="#f1cc9c"/></g>
  <path class="route-plan-thread" d="M36 231c78 45 151 18 217-18s100-27 164-21 129-11 177-40 86-10 140-7 108-25 147-45" fill="none" stroke="#edc195" stroke-width="2" stroke-dasharray="4 8" stroke-linecap="round"/>
  <path d="M16 271h76m-76-5v10m76-10v10M825 252h76m-76-5v10m76-10v10" fill="none" stroke="#a6bccc" stroke-opacity=".55"/>
  </svg>`;
@@ -58,7 +58,8 @@ function lessonStudio({id,title,moduleTitle,duration,completed,practice}){
 }
 if(typeof document!=='undefined'){
  document.addEventListener('click',e=>{
-  const key=e.target.closest('[data-route-phase]');
+  const drawn=e.target.closest('[data-route-drawing]');
+  const key=e.target.closest('[data-route-phase]')|| (drawn&&drawn.closest('[data-route-studio]')?.querySelector(`[data-route-phase='${drawn.dataset.routeDrawing}']`));
   if(key){
    const stage=key.closest('[data-route-studio]');
    stage.dataset.activePhase=key.dataset.routePhase;

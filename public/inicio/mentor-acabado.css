@@ -1,0 +1,67 @@
+/* Shared interior finish. All rules are scoped to the signed-in application. */
+.app-shell{
+ --finish-rule:#4c6b82;
+ --finish-focus:#ffe0b7;
+ --finish-warm:#f1cba5;
+ --finish-type:#fbf3e7;
+ --finish-muted:#c3d5e1;
+ --finish-panel:#142a40;
+}
+.app-shell :where(a,button,summary,input,select,textarea):focus-visible{outline:2px solid var(--finish-focus);outline-offset:3px}
+.app-shell .nav-link[aria-current]{border-left-color:#84dbd1}
+.app-shell .topbar{border-bottom-color:#3b536c}
+.app-shell .sidebar-tip{border-color:#41596f}
+.app-shell .source-footer{border-top-color:#3b5870}
+.app-shell .source-footer .source-link{color:#9bc9d6}
+.app-shell .route-studio-scene::after{content:"TOCA UNA ETAPA EN EL PLANO";position:absolute;top:10px;left:10px;border:1px solid #4c6e80;background:#102334e5;border-radius:4px;color:var(--finish-warm);font:700 .61rem/1 system-ui,sans-serif;letter-spacing:.12em;padding:6px 8px;pointer-events:none}
+.app-shell .route-room{cursor:pointer}
+.app-shell .route-room:hover{opacity:.88}
+.app-shell .route-studio-scene .route-plan-thread{pointer-events:none}
+.app-shell .route-explorer{padding-top:11px;margin-bottom:25px}
+.app-shell .route-archive{margin-top:18px;margin-bottom:10px}
+.app-shell .route-step-list>li{padding-inline-start:0}
+.app-shell .route-step-number{font-variant-numeric:tabular-nums}
+.app-shell .route-step summary{min-height:58px}
+.app-shell .route-overview{margin-top:24px}
+.app-shell .route-studio-keys button:is(:hover,[aria-pressed="true"]){color:#fff4e6}
+.app-shell .gloss-atlas,.app-shell .tools-studio,.app-shell .mentor-desk{border-color:var(--finish-rule);border-radius:12px}
+.app-shell .gloss-atlas h1,.app-shell .mentor-desk h1,.app-shell .tools-studio h1{color:var(--finish-type);font-weight:650;letter-spacing:-.065em}
+.app-shell .gloss-atlas h1{font-size:clamp(2rem,4.1vw,3.55rem);line-height:1.01}
+.app-shell .gloss-atlas{grid-template-columns:minmax(230px,.76fr) minmax(0,1.24fr);gap:clamp(12px,3vw,27px)}
+.app-shell .gloss-map{height:clamp(220px,27vw,315px)}
+.app-shell .gloss-atlas .gloss-map-status{padding:6px 0;border-top:1px solid #456175}
+.app-shell .gloss-atlas-reset,.app-shell .gloss-node{border-color:#7294a4}
+.app-shell .glossary-toolbar{margin-top:15px}
+.app-shell .letter-filter button{min-width:33px;min-height:34px;padding:3px 7px;font-size:clamp(.72rem,1vw,.81rem)}
+.app-shell .letter-filter button:first-child{min-width:55px}
+.app-shell .mentor-desk h1{font-size:clamp(2rem,4vw,3.55rem);line-height:1.01}
+.app-shell .mentor-desk-copy>p:last-child{color:var(--finish-muted)}
+.app-shell .ts-tool{min-height:105px}
+.app-shell .ts-tool small{color:var(--finish-muted)}
+.app-shell .walk-module-cta,.app-shell .building-floor,.app-shell .parking-switch button{min-height:44px}
+.app-shell .building-count strong,.app-shell .route-studio-total strong{font-variant-numeric:tabular-nums}
+.mobile-studio-nav{display:none}
+@media(max-width:760px){
+ .app-shell .page-content{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+ .app-shell .gloss-atlas{grid-template-columns:1fr}
+ .app-shell .mentor-desk h1 br{display:none}
+ .mobile-studio-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;z-index:36;inset:auto 0 0;padding:5px clamp(3px,2vw,10px) calc(5px + env(safe-area-inset-bottom,0px));border-top:1px solid #4a6c82;background:#0c1c2c;box-shadow:0 -9px 24px #06101e81}
+ .mobile-studio-nav a{display:grid;grid-template-rows:20px auto;justify-items:center;align-content:center;gap:4px;min-height:46px;min-width:0;text-align:center;border-radius:7px;color:#c2d3df;text-decoration:none;font:650 clamp(.62rem,2.85vw,.76rem)/1 system-ui,sans-serif}
+ .mobile-studio-nav a .nav-icon{width:19px;height:19px}
+ .mobile-studio-nav a[aria-current]{color:#fae5ca;background:#233b49;box-shadow:inset 0 2px #e6b88e}
+ .mobile-studio-nav a[aria-current] svg{stroke:#fad4ae}
+ .mobile-studio-nav a:focus-visible{outline-offset:-2px}
+ body:has(dialog[open]) .mobile-studio-nav,.app-shell:has(.sidebar.open) .mobile-studio-nav{visibility:hidden;pointer-events:none}
+ .app-shell .letter-filter button{min-width:38px;min-height:42px;flex:none}
+ .app-shell .letter-filter{scrollbar-width:thin}
+ .app-shell .route-studio-scene::after{font-size:.55rem;padding:4px;top:5px;left:5px}
+}
+@media(max-width:430px){
+ .app-shell .gloss-atlas h1{font-size:clamp(1.9rem,8.8vw,2.55rem)}
+ .app-shell .gloss-atlas h1 br{display:none}
+ .app-shell .gloss-map{height:235px}
+ .app-shell .route-studio header{gap:6px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .mobile-studio-nav a{transition:background-color .15s ease,color .15s ease}
+}
