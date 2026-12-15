@@ -38,3 +38,13 @@
 .previsit-metrics dt { font-size:12px; }
 .previsit-metrics dd { margin:4px 0 0; font-size:19px; font-weight:750; overflow-wrap:anywhere; }
 .previsit-checks li { margin-bottom:8px; }
+.previsit-month-breakdown,.previsit-closing {
+  margin:12px 0; padding:clamp(12px,2.2vw,18px); border:1px solid #38586e; border-radius:8px; background:#14283a;
+}
+.previsit-month-breakdown h3 { margin:0 0 10px; }
+.previsit-month-breakdown dl { margin:0; }
+.previsit-month-breakdown dl div { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:8px; padding:7px 0; }
+.previsit-month-breakdown dd { margin:0; color:#f1f9ff; font-weight:750; white-space:nowrap; }
+.previsit-month-breakdown .previsit-month-balance { margin-top:3px; padding-top:10px; border-top:1px solid #59798d; font-weight:750; }
+.previsit-month-breakdown p,.previsit-closing p { margin:8px 0 0; }
+.previsit-closing { background:#112132; }

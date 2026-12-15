@@ -44,12 +44,19 @@ function previsitWrite(saved){
   const k=previsitKey(); PREVISIT_MEMORY.set(k,saved);
   try{localStorage.setItem(k,JSON.stringify(saved));}catch{}
 }
+const PREVISIT_BUDGET = Object.freeze({
+  savings:60000000, expenses:3200000, reserve:10000000, rate:12.5, term:20, closingPercent:3,
+});
+const PREVISIT_MONTHS = Object.freeze({
+  base:{income:8000000,housing:500000}, adverso:{income:7000000,housing:800000},
+});
 function previsitBudget(listing,month){
-  const adverse=month==='adverso';
+  const m=PREVISIT_MONTHS[month];
   return MentorCore.homePurchaseScenario({
-    price:listing.price, savings:60000000, expenses:3200000, downPayment:listing.price*.20,
-    termYears:20, annualRatePercent:12.5, closingCostPercent:3, emergencyReserve:10000000,
-    income:adverse?7000000:8000000, monthlyHousingCosts:adverse?800000:500000,
+    price:listing.price, savings:PREVISIT_BUDGET.savings, expenses:PREVISIT_BUDGET.expenses,
+    downPayment:listing.price*.20, termYears:PREVISIT_BUDGET.term, annualRatePercent:PREVISIT_BUDGET.rate,
+    closingCostPercent:PREVISIT_BUDGET.closingPercent, emergencyReserve:PREVISIT_BUDGET.reserve,
+    income:m.income, monthlyHousingCosts:m.housing,
   });
 }
 function previsitMoney(n){
@@ -63,16 +70,27 @@ function previsitOptions(action,bucket,current){
 }
 function previsitBudgetMarkup(saved, tool){
   if(!saved.listing)return '<p>Aún no elegiste un anuncio. <a class="source-link" href="#leccion/2">Comparar en el módulo 2 →</a></p>';
-  const listing=PREVISIT_LISTINGS[saved.listing], base=previsitBudget(listing,'base'), stress=previsitBudget(listing,'adverso');
-  const estimate=saved.month==='adverso'?stress:base;
+  const listing=PREVISIT_LISTINGS[saved.listing];
+  const estimate=previsitBudget(listing,saved.month), month=PREVISIT_MONTHS[saved.month];
+  const difficult=saved.month==='adverso';
+  const summary=difficult
+    ? 'Entran $1.000.000 menos y la vivienda cuesta $300.000 más al mes. La cuota del crédito no cambia.'
+    : 'Este es el punto de partida. Al pasar a «Mes difícil» cambian el ingreso y los costos mensuales de vivienda.';
   return `<p><strong>${listing.label} · ${previsitMoney(listing.price)} COP</strong>. Precio pedido traído del módulo 2. No se mezcla con tus cifras.</p>
     <div class="previsit-actions" aria-label="Escenario mensual">${previsitBtn('month','base','Mes base',saved.month)}${previsitBtn('month','adverso','Mes difícil',saved.month)}</div>
-    <dl class="previsit-metrics" aria-live="polite" aria-atomic="true">
-      <div><dt>Faltante al cierre, con reserva</dt><dd>${previsitMoney(base.savingsGap)}</dd></div>
-      <div><dt>Cuota estimada, sin seguros</dt><dd>${previsitMoney(estimate.installment)}</dd></div>
-      <div><dt>Margen mensual ${saved.month==='adverso'?'difícil':'base'}</dt><dd>${previsitMoney(estimate.monthlyBalance)}</dd></div>
-    </dl>
-    <p class="tool-disclaimer">Supuestos ficticios: ahorro $60 M, inicial 20 %, cierre estimado 3 %, reserva $10 M y crédito en pesos a 20 años al 12,5 % EA. Ingresos base/difícil $8 M/$7 M, gastos $3,2 M y costos recurrentes $0,5 M/$0,8 M. No es una oferta de crédito.</p>
+    <section class="previsit-month-breakdown" aria-label="Cómo se calcula el margen del mes">
+      <h3>${difficult?'Mes difícil':'Mes base'} · Cifras ficticias</h3>
+      <dl>
+        <div><dt>Ingreso del hogar</dt><dd>${previsitMoney(month.income)}</dd></div>
+        <div><dt>Gastos y deudas actuales</dt><dd>− ${previsitMoney(PREVISIT_BUDGET.expenses)}</dd></div>
+        <div><dt>Cuota estimada del crédito, sin seguros</dt><dd>− ${previsitMoney(estimate.installment)}</dd></div>
+        <div><dt>Costos mensuales de la vivienda</dt><dd>− ${previsitMoney(month.housing)}</dd></div>
+        <div class="previsit-month-balance"><dt>Margen mensual ${difficult?'difícil':'base'} · Lo que queda</dt><dd>${previsitMoney(estimate.monthlyBalance)}</dd></div>
+      </dl>
+      <p>${summary}</p>
+    </section>
+    <div class="previsit-closing"><strong>Faltante al cierre, con reserva: ${previsitMoney(estimate.savingsGap)}</strong><p>Es lo que falta para la compra inicial. No cambia al alternar entre meses y es distinto del margen mensual.</p></div>
+    <details><summary>Ver los demás supuestos de compra</summary><p>Ahorro $60 M, inicial 20 %, cierre estimado 3 %, reserva $10 M y crédito en pesos a 20 años al 12,5 % EA. No es una oferta de crédito.</p></details>
     <div class="previsit-actions">${previsitBtn('review','si',saved.reviewed?'Lectura guardada':'Guardar lectura para la visita',saved.reviewed?'si':'')}
     <a class="source-link" href="${tool?'#leccion/3':'#herramientas/compra'}">${tool?'Volver al módulo 3':'Ver este caso en el simulador'} →</a></div>`;
 }
