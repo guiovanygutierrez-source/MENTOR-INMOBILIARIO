@@ -1,0 +1,20 @@
+.mentor-desk{position:relative;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(14px,3vw,36px);border:1px solid #436074;border-radius:14px;padding:clamp(17px,3.5vw,32px);margin-bottom:24px;background:radial-gradient(ellipse at 80% 10%,#214255,transparent 65%),#101e30;color:#f7f2e8}
+.mentor-desk-index,.mentor-desk figcaption{color:#efc69b;font:700 .69rem/1.4 system-ui,sans-serif;letter-spacing:.13em;margin:0}
+.mentor-desk h1{color:#fff2e4;font-size:clamp(2rem,4.25vw,3.8rem);line-height:.98;margin:8px 0;letter-spacing:-.055em}
+.mentor-desk-copy>p:last-child{font-size:.9rem;color:#c5d5e1;max-width:32ch;margin-bottom:0}
+.mentor-desk-plan{position:relative;margin:0;min-height:226px;border-radius:8px;border:1px solid #5b7a8f;background:repeating-linear-gradient(0deg,#46637938 0 1px,transparent 1px 18px),repeating-linear-gradient(90deg,#46637938 0 1px,transparent 1px 18px),#14283c}
+.mentor-desk-plan svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.desk-paper{fill:#17344b;stroke:#6389a0;stroke-width:1}
+.desk-paper-fold,.desk-dimension,.desk-swing{fill:none;stroke:#9bb9ca;stroke-width:1.2;stroke-dasharray:3 3}
+.desk-wall{fill:none;stroke:#79b0cb;stroke-width:2}
+.desk-rose{fill:#284957;stroke:#ead0ac;stroke-width:1}
+.desk-axis{stroke:#ead0ac;stroke-width:1.5}
+.mentor-desk-points{position:absolute;inset:24% 13% 25%;display:grid;grid-template-columns:1fr 1fr;gap:7px 10px}
+.desk-topic{align-self:center;min-height:44px;display:flex;align-items:center;justify-content:flex-start;gap:6px;border:1px solid #759bad;border-radius:6px;background:#11283ce8;color:#fff4e6;padding:4px 6px;font:700 clamp(.70rem,1.5vw,.86rem)/1.2 system-ui;text-align:left;cursor:pointer}
+.desk-topic span{color:#efc69b;font-size:.66rem}
+.desk-topic:hover{background:#214e56;border-color:#acd9df}
+.desk-topic:focus-visible,.mentor-side [data-desk-topic]:focus-visible{outline:2px solid #ffe3b5;outline-offset:2px}
+.mentor-desk figcaption{position:absolute;inset:auto 8px 8px;text-align:center;letter-spacing:.09em;font-size:.6rem}
+.mentor-side [data-desk-topic]{min-height:44px}
+@media(max-width:760px){.mentor-desk{grid-template-columns:1fr}.mentor-desk-plan{min-height:206px}}
+@media(prefers-reduced-motion:no-preference){.desk-topic{transition:background-color .15s,border-color .15s}}

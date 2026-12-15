@@ -108,7 +108,7 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync('core.js', 'utf8'), context);
-  const source = fs.readFileSync('lecciones-ampliadas.js', 'utf8') + '\n' + fs.readFileSync('academic-review.js', 'utf8') + '\n' + fs.readFileSync('academic-practice.js', 'utf8') + '\n' + fs.readFileSync('olivo-first-look.js', 'utf8') + '\n' + fs.readFileSync('dashboard-atlas.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/recorrido.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/parqueadero.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/edificio.js', 'utf8') + '\n' + fs.readFileSync('features.js', 'utf8') + '\n' + fs.readFileSync('videos-modulos.js', 'utf8') + '\n' + fs.readFileSync('mentor-engine.js', 'utf8') + '\n' + fs.readFileSync('app.js', 'utf8') + '\n;globalThis.__spec={render,routePage,lessonPage,academicLessonQuestions,glossaryMatches,mentorReply,sendMentorQuestion,mentorContainsSensitiveData,getMentorResponse:()=>latestMentorResponse,analyzeMentorScenario:(type,input)=>MentorAssistant.analyzeScenario(type,input),glossaryPage,mentorPage,renderActiveTool,personalizedPlan,loanTable,propertyTable,achievementsPanel,activityPanel,number,parseCOP,formatCOPExample,field,buyScenarioSuggestion,calcBuy,getState:()=>state,setHash:x=>location.hash=x,setTool:x=>activeTool=x,modules:MODULES,extras:LESSON_EXTRAS,createLearningBackup,validateLearningBackup,restoreLearningBackup};';
+  const source = fs.readFileSync('lecciones-ampliadas.js', 'utf8') + '\n' + fs.readFileSync('academic-review.js', 'utf8') + '\n' + fs.readFileSync('academic-practice.js', 'utf8') + '\n' + fs.readFileSync('olivo-first-look.js', 'utf8') + '\n' + fs.readFileSync('dashboard-atlas.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/recorrido.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/parqueadero.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/edificio.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/ruta-estudio.js', 'utf8') + '\n' + fs.readFileSync('features.js', 'utf8') + '\n' + fs.readFileSync('videos-modulos.js', 'utf8') + '\n' + fs.readFileSync('mentor-engine.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/herramientas-estudio.js', 'utf8') + '\n' + fs.readFileSync('public/interior/glosario.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/mentor-desk.js', 'utf8') + '\n' + fs.readFileSync('app.js', 'utf8') + '\n;globalThis.__spec={render,routePage,lessonPage,academicLessonQuestions,glossaryMatches,mentorReply,sendMentorQuestion,mentorContainsSensitiveData,getMentorResponse:()=>latestMentorResponse,analyzeMentorScenario:(type,input)=>MentorAssistant.analyzeScenario(type,input),glossaryPage,mentorPage,renderActiveTool,personalizedPlan,loanTable,propertyTable,achievementsPanel,activityPanel,number,parseCOP,formatCOPExample,field,buyScenarioSuggestion,calcBuy,getState:()=>state,setHash:x=>location.hash=x,setTool:x=>activeTool=x,modules:MODULES,extras:LESSON_EXTRAS,createLearningBackup,validateLearningBackup,restoreLearningBackup};';
   vm.runInContext(source, context);
   const api = context.__spec;
   assert.match(el('#page-content').innerHTML, /TU SIGUIENTE PASO/);
@@ -154,6 +154,8 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
 
   const routeMarkup = api.routePage();
   assert.match(routeMarkup, /Proyecto final/);
+  assert.equal((routeMarkup.match(/data-route-phase=/g)||[]).length,3);
+  assert.match(routeMarkup,/Respaldo de mi aprendizaje/);
   const blankDecision=vm.runInContext('capstoneDecisionSheet({})',context);
   assert.match(blankDecision,/Todavía no hay una decisión guardada/);
   const definedDecision=vm.runInContext('capstoneDecisionSheet({decision:"esperar",reserva:"14400000",razon:"<em>Mi cálculo</em>"})',context);
@@ -171,6 +173,11 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   assert.match(routeMarkup, /learning-backup-file/);
   assert.match(routeMarkup, /notas libres/);
   assert.match(api.mentorPage(), /La app no comprueba automáticamente/);
+  assert.match(api.mentorPage(),/Cuatro ángulos/);
+  assert.doesNotMatch(api.mentorPage(),/data-suggestion=/);
+  assert.equal((api.glossaryPage().match(/class="gloss-node"/g)||[]).length,6);
+  assert.match(vm.runInContext('mentorToolsStudio("creditos")',context),/data-tool="creditos"/);
+
   assert.equal(api.modules.length, 10);
   for (const module of api.modules) {
     assert.ok(module.lesson.summary, `falta resumen específico en ${module.title}`);
