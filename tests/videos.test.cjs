@@ -16,10 +16,11 @@ test('conserva los once MP4 y añade lectura, notas y subtítulos seleccionables
     assert.match(markup,/Ten en cuenta al ver el video/);
     assert.match(markup,/Leer en lugar de reproducir/);
     assert.match(markup,/Saltar a un capítulo/);
+    assert.equal((markup.match(/Chequeo sin nota/g) || []).length,1);
     const tracks=[...markup.matchAll(/kind="captions" srclang="es"[^>]*src="([^"]+)"/g)];
     assert.equal(tracks.length,i===7?2:1);
     for(const [,track] of tracks) {
-      const file=fs.readFileSync('public'+track,'utf8');
+      const file=fs.readFileSync('public'+track.split('?')[0],'utf8');
       assert.match(file,/^WEBVTT\b/);
       assert.match(file,/reconocimiento automático/);
       const cues=[...file.matchAll(/(\d{2}:\d{2}:\d{2}\.\d{3}) --> (\d{2}:\d{2}:\d{2}\.\d{3})/g)];

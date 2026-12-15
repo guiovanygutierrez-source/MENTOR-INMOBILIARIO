@@ -1,10 +1,10 @@
 /* Practice and self-check are intentionally separate from course quiz grades. */
-const ACADEMIC_QUIZ_VERSION = 'academic-review-v1';
+const ACADEMIC_QUIZ_VERSION = 'academic-review-v2';
 const ACADEMIC_QUIZ_FACTS = {
   1:['El hogar busca dos habitaciones utilizables y un trayecto máximo de 35 minutos al trabajo. Solo tiene el anuncio del apartamento de práctica.'],
   2:['Anuncio A: $270 M y 68 m² privados; B: $287 M y 70 m² privados.','Anuncio C: $260 M y 65 m² privados; D: $275 M y 70 m² sin tipo de área indicado.'],
   3:['Cierre: $60 M de ahorros, $56 M de cuota inicial, $8,4 M de costos y $10 M de reserva mínima.','Mes base: ingreso $8 M, gastos y deudas $3,2 M, cuota $2.440.916 y otros costos de vivienda $0,5 M.','Mes adverso: ingreso $7 M y otros costos de vivienda $0,8 M. Cuota, gastos y deudas no cambian.'],
-  4:['El apartamento de práctica es usado y su vendedor dice que es VIS sin aportar soporte. Lirio está sobre planos y su folleto dice VIP.'],
+  4:['El apartamento de práctica es usado y su vendedor dice que es VIS sin aportar soporte. El Proyecto B (ficticio) está sobre planos y su folleto dice VIP.'],
   5:['El cierre con reserva tiene un faltante de $14,4 M. Se dice que hay $15 M preasignados, pero no hay soporte ni fecha de giro.'],
   6:['El anuncio no aclara el metraje. El vendedor afirma que reparó parte del piso y la imagen no permite verificar el trabajo.'],
   7:['La unidad del apartamento de práctica es la 402. El extracto entregado identifica la 204, en la misma torre.'],
@@ -64,7 +64,7 @@ function academicReviewFor(id){
 }
 function academicLessonQuestions(id){
   const review=academicReviewFor(id);
-  if(Array.isArray(review?.questions)&&review.questions.length===2)return review.questions;
+  if(Array.isArray(review?.questions)&&review.questions.length===3)return review.questions;
   const lesson=MODULES[id-1]?.lesson, extra=LESSON_EXTRAS[id];
   return lesson ? [{prompt:lesson.question,options:lesson.options,answer:lesson.answer,feedback:lesson.feedback},...(extra?.questions||[])] : [];
 }
@@ -111,6 +111,63 @@ function academicOlivoHandoff(){
     documents:read('mentor-documentos-olivo-v1:',['identidad','metraje','parqueadero'])
   };
 }
+const NEGOTIATION_PATHS = {
+  oferta: {label:'Enviar una oferta sin condiciones', seller:'Te dicen que el precio se mantiene solo si le giras un anticipo al intermediario hoy.', choices:{
+    giro:['Girar para asegurar el precio','El pago no corrige el faltante ni acredita que el destinatario esté autorizado. En el ejercicio, quedas expuesto sin resolver los pendientes.'],
+    pausa:['Pausar el giro y pedir soporte','Evitas comprometer dinero. Pide autorización del destinatario y verifica la unidad; aún no tienes una oferta lista.']
+  }},
+  condiciones: {label:'Proponer un precio sujeto a verificaciones', seller:'El vendedor entrega el plano, pero el extracto identifica la unidad 204 y la ficha corresponde a la 402.', choices:{
+    plano:['Dar por resuelto el expediente con el plano','El plano puede aclarar área; no corrige una unidad distinta ni acredita el derecho sobre el parqueadero.'],
+    soporte:['Mantener la condición escrita y pedir el folio correcto','Puedes seguir verificando, sin pagar. Registra responsable y plazo; recalcula el cierre si cambia el precio.']
+  }},
+  espera: {label:'Esperar sin hacer oferta', seller:'Bajan el precio anunciado, pero no entregan un cálculo de cierre actualizado ni respaldo de la reparación.', choices:{
+    descuento:['Cambiar de decisión solo por la rebaja','Una rebaja no garantiza liquidez de cierre ni confirma el estado físico. Contrasta ambos antes de cambiar de posición.'],
+    recalculo:['Recalcular el cierre y pedir evidencia de la reparación','Defines dos señales concretas para reconsiderar sin perder la reserva ni asumir que el piso está reparado.']
+  }}
+};
+function negotiationState(){
+  const saved=academicEntry(9).negotiation||{};
+  const branch=Object.hasOwn(NEGOTIATION_PATHS,saved.path)?NEGOTIATION_PATHS[saved.path]:null;
+  const reaction=branch&&Object.hasOwn(branch.choices,saved.reaction)?branch.choices[saved.reaction]:null;
+  return {saved,branch,reaction};
+}
+function negotiationRecap(){
+  const {branch,reaction}=negotiationState();
+  return branch&&reaction?`${branch.label} → ${reaction[0]}. ${reaction[1]}`:'No completaste una rama del ensayo; puedes usar únicamente la evidencia de muestra.';
+}
+function negotiationMarkup(){
+  const evidence=academicOlivoHandoff();
+  const {saved,branch,reaction}=negotiationState();
+  return `<section class="academic-evidence" data-negotiation-lab aria-labelledby="negotiation-lab-title">
+    <h3 id="negotiation-lab-title">Ensayo de negociación: de la evidencia a la oferta</h3>
+    <p>Simulación ficticia, sin nota ni envío de ofertas. El precio anunciado es $280 millones; faltan $14,4 millones al cierre para proteger la reserva.</p>
+    <p><strong>Observación:</strong> ${evidence.visit.includes('piso')?'De tu ficha:':'En la muestra:'} la reparación del piso fue informada, no comprobada.</p>
+    <p><strong>Documento pendiente:</strong> ${evidence.documents.includes('identidad')?'De tu revisión:':'En la muestra:'} la unidad de la ficha (402) no coincide con la del extracto recibido (204).</p>
+    <form data-negotiation-action="path"><fieldset class="quiz-question"><legend>¿Qué haces primero?</legend>
+      ${Object.entries(NEGOTIATION_PATHS).map(([key,row])=>`<label class="quiz-option"><input required type="radio" name="path" value="${key}" ${saved.path===key?'checked':''}><span>${esc(row.label)}</span></label>`).join('')}</fieldset>
+      <button type="submit" class="button button-outline">Ver respuesta simulada</button></form>
+    ${branch?`<form data-negotiation-action="reaction"><fieldset class="quiz-question"><legend><span>Respuesta simulada</span>${esc(branch.seller)}</legend>
+      ${Object.entries(branch.choices).map(([key,row])=>`<label class="quiz-option"><input required type="radio" name="reaction" value="${key}" ${saved.reaction===key?'checked':''}><span>${esc(row[0])}</span></label>`).join('')}</fieldset>
+      <button type="submit" class="button button-outline">Guardar decisión de práctica</button></form>`:''}
+    <p data-negotiation-result tabindex="-1" role="status">${reaction?esc(reaction[1]):branch?'Elige cómo responderías. Puedes probar otra rama.':'Tu decisión, si la guardas, se recupera en el módulo 10.'}</p>
+  </section>`;
+}
+function saveNegotiation(form){
+  const action=form.dataset.negotiationAction;
+  const input=new FormData(form).get(action);
+  const entry=academicEntry(9);
+  if(action==='path'&&Object.hasOwn(NEGOTIATION_PATHS,input)) entry.negotiation={path:input};
+  else if(action==='reaction'&&negotiationState().branch&&Object.hasOwn(negotiationState().branch.choices,input)) entry.negotiation.reaction=input;
+  else return;
+  const saved=saveAcademicLocal(),lab=form.closest('[data-negotiation-lab]');
+  if(lab){
+    const parent=lab.parentElement;
+    lab.outerHTML=negotiationMarkup();
+    const result=parent.querySelector('[data-negotiation-result]');
+    if(!saved)result.textContent+=' No se pudo guardar fuera de esta sesión.';
+    result.focus();
+  }
+}
 function academicHandoffMarkup(id){
   const relevant = id===9 ? [2,3] : [1,2,3,4,5,6,7,8,9];
   const evidence=academicOlivoHandoff();
@@ -124,7 +181,7 @@ function olivoLearningStatus(){
   const draft=academicEntry(10).draft;
   const hasDraft=Object.values(draft).some(Boolean);
   const reviewed=hasDraft&&assessOlivoCapstone(draft).ready;
-  return `<section class="panel olivo-learning-status" aria-labelledby="olivo-learning-status-title"><h3 id="olivo-learning-status-title">Expediente del caso de práctica</h3><p><strong>Ruta recorrida:</strong> ${completedCount()} de 10 módulos.</p><p><strong>Expediente revisado:</strong> ${reviewed?'Comprobaciones del ejercicio consignadas.':hasDraft?'Borrador pendiente de completar.':'Aún no hay un borrador revisado.'}</p>${isUnlocked(10)?'<a href="#leccion/10">Abrir el proyecto final</a>':'<p>Se abre en el módulo 10.</p>'}</section>`;
+  return `<section class="panel olivo-learning-status" aria-labelledby="olivo-learning-status-title"><h3 id="olivo-learning-status-title">Expediente del caso de práctica</h3><p><strong>Ruta recorrida:</strong> ${completedCount()} de 10 módulos.</p><p><strong>Expediente revisado:</strong> ${reviewed?'Comprobaciones consignadas; razones por revisar.':hasDraft?'Borrador pendiente de completar.':'Aún no hay un borrador revisado.'}</p>${isUnlocked(10)?'<a href="#leccion/10">Abrir el proyecto final</a>':'<p>Se abre en el módulo 10.</p>'}</section>`;
 }
 function academicPracticeMarkup(id){
   const activity=academicPracticeFor(id);if(!activity)return '';
@@ -134,7 +191,7 @@ function academicPracticeMarkup(id){
   return `<section class="lesson-block academic-work" id="practica-academica" aria-labelledby="practica-academica-title">
     <p class="apartment-tour-index">PRÁCTICA GUIADA · SIN NOTA</p>
     <h2 id="practica-academica-title">${esc(activity.titulo)}</h2><p><strong>Elige una opción y revisa la explicación.</strong> Puedes volver a intentarlo sin afectar el avance del módulo.</p><p>${esc(activity.intro)}</p>
-    ${id===9?academicHandoffMarkup(9):''}
+    ${id===9?academicHandoffMarkup(9)+negotiationMarkup():''}
     <p class="academic-meta" data-academic-verified aria-live="polite">${verified} de ${count} decisiones comprobadas</p>
     ${activity.pasos.map((step,index)=>{const attempted=entry.answers[step.id],selected=step.opciones.find(x=>x.id===attempted);return `<form class="academic-step" data-academic-step="${esc(step.id)}" data-academic-module="${id}">
       <fieldset class="quiz-question"><legend><span>Decisión ${index+1} de ${count}</span>${esc(step.pregunta)}</legend>
@@ -162,14 +219,14 @@ function academicFichaMarkup(id){
 }
 function academicLessonFlowMarkup(id){
   if(id===10)return `<nav class="academic-lesson-flow" aria-label="Cómo terminar la ruta"><ul>
-    <li><a href="#lesson-quiz" data-scroll-academic><strong>Evaluación final</strong><small>2 preguntas con nota</small></a></li>
+    <li><a href="#lesson-quiz" data-scroll-academic><strong>Evaluación final</strong><small>3 preguntas con nota</small></a></li>
     <li><a href="#expediente-olivo" data-scroll-academic><strong>Proyecto final</strong><small>Expediente aparte</small></a></li>
   </ul></nav>`;
   const activity=academicPracticeFor(id);
   return `<nav class="academic-lesson-flow" aria-label="Actividades de esta lección"><ul>
     ${activity?`<li><a href="#practica-academica" data-scroll-academic><strong>Práctica guiada</strong><small>Sin nota</small></a></li>`:''}
     ${activity?.entregable?`<li><a href="#ficha-olivo" data-scroll-academic><strong>Ficha para el expediente</strong><small>Opcional</small></a></li>`:''}
-    <li><a href="#lesson-quiz" data-scroll-academic><strong>Evaluación del módulo</strong><small>2 preguntas con nota</small></a></li>
+    <li><a href="#lesson-quiz" data-scroll-academic><strong>Evaluación del módulo</strong><small>3 preguntas con nota</small></a></li>
   </ul></nav>`;
 }
 function academicOptionFeedback(option){
@@ -202,6 +259,10 @@ function handleAcademicPracticeSubmit(event){
     if(target)target.textContent=saved?(hasDraft?'Ficha guardada en este navegador. No cambia tu nota.':'La ficha está vacía.'):'La ficha queda disponible en esta sesión; no se pudo guardar en el navegador.';
     const label=form.closest('.academic-ficha')?.querySelector('[data-academic-ficha-state]');
     if(label)label.textContent=saved&&hasDraft?' · Guardada':'';
+  }else if(form.matches('[data-negotiation-action]')){
+    event.preventDefault();saveNegotiation(form);
+  }else if(form.matches('[data-capstone-export]')){
+    event.preventDefault();downloadCapstone();
   }else if(form.id==='olivo-capstone-form'){
     event.preventDefault();saveOlivoCapstone(form);
   }
@@ -218,15 +279,15 @@ function assessOlivoCapstone(draft={}){
     {label:'Presupuesto y sensibilidad',level:calculations.every(item=>item.ok)?2:calculations.some(item=>item.ok)?1:0,feedback:calculations.every(item=>item.ok)?'Coinciden el faltante de reserva y los dos saldos mensuales.':'Repite la cuenta de reserva, el saldo base y el escenario con ingresos más bajos.'},
     {label:'Comparables con contexto',level:draft.comparables==='matices'?2:draft.comparables?1:0,feedback:CAPSTONE_COMPARE.find(row=>row[0]===draft.comparables)?.[2]||'Escoge cómo diferencias fuente, área y extras de las alternativas.'},
     {label:'Evidencias y pendientes',level:draft.evidencias==='separado'?2:draft.evidencias?1:0,feedback:CAPSTONE_EVIDENCE.find(row=>row[0]===draft.evidencias)?.[2]||'Contrasta el extracto del caso con el anuncio y lo informado en la visita.'},
-    {label:'Verificación antes del compromiso',level:draft.condicion&&draft.responsable&&draft.evidencia?2:(draft.condicion||draft.responsable||draft.evidencia)?1:0,feedback:'Describe una condición, quién la contrasta y qué documento o prueba permite resolverla. El ejercicio comprueba que están consignados, no que sean válidos en una compra real.'},
-    {label:'Decisión provisional con razones',level:['esperar','renegociar','avance-condicionado'].includes(draft.decision)&&draft.razon?2:(draft.razon||draft.decision)?1:0,feedback:'Vincula tu decisión al faltante de reserva, el escenario de estrés y los pendientes documentales; no asumas que negociar los resuelve.'},
+    {label:'Campos completos: condición, responsable y soporte',level:draft.condicion&&draft.responsable&&draft.evidencia?2:(draft.condicion||draft.responsable||draft.evidencia)?1:0,feedback:'Describe una condición, quién la contrasta y qué documento o prueba permite resolverla. El ejercicio comprueba que están consignados, no que sean válidos en una compra real.'},
+    {label:'Campos completos: decisión y justificación',level:['esperar','renegociar','avance-condicionado'].includes(draft.decision)&&draft.razon?2:(draft.razon||draft.decision)?1:0,feedback:'Vincula tu decisión al faltante de reserva, el escenario de estrés y los pendientes documentales; no asumas que negociar los resuelve.'},
   ];
   return {calculations,matrix,ready:matrix.every(item=>item.level===2)};
 }
 function capstoneReportMarkup(draft){
   const {calculations,matrix,ready}=assessOlivoCapstone(draft);
   const statuses=['Pendiente','Para revisar','Consignado'];
-  return `<h3>${ready?'Expediente listo para revisión del ejercicio':'Revisa tu borrador con estos criterios'}</h3><p>${ready?'Las piezas del ejercicio están registradas. Contrasta tus razones con el ejemplo: esto no certifica dominio ni autoriza una compra.':'Puedes corregir y revisar el borrador sin cambiar tu calificación de la ruta.'}</p><ul class="academic-checks">${calculations.map(item=>`<li><strong>${esc(item.label)}:</strong> ${esc(item.ok?item.right:item.retry)}</li>`).join('')}</ul><dl class="academic-rubric">${matrix.map(item=>`<div><dt>${esc(item.label)} · ${item.level}/2 · ${statuses[item.level]}</dt><dd>${esc(item.feedback)}</dd></div>`).join('')}</dl>`;
+  return `<h3>${ready?'Expediente listo para revisión del ejercicio':'Revisa tu borrador con estos criterios'}</h3><p>${ready?'Las piezas del ejercicio están registradas. Contrasta tus razones con el ejemplo: esto no certifica dominio ni autoriza una compra.':'Puedes corregir y revisar el borrador sin cambiar tu calificación de la ruta.'}</p><ul class="academic-checks">${calculations.map(item=>`<li><strong>${esc(item.label)}:</strong> ${esc(item.ok?item.right:item.retry)}</li>`).join('')}</ul><dl class="academic-rubric">${matrix.map(item=>`<div><dt>${esc(item.label)} · ${statuses[item.level]}</dt><dd>${esc(item.feedback)}</dd></div>`).join('')}</dl>`;
 }
 function capstoneSelect(name,label,rows,draft){
   return `<label class="academic-field"><span>${esc(label)}</span><select name="${name}"><option value="">Elige un criterio</option>${rows.map(([value,text])=>`<option value="${esc(value)}" ${draft[name]===value?'selected':''}>${esc(text)}</option>`).join('')}</select></label>`;
@@ -241,6 +302,7 @@ function olivoCapstoneMarkup(){
     <p class="apartment-tour-index">PROYECTO FINAL · CASO FICTICIO EN COP</p><h2 id="olivo-capstone-title">Expediente de decisión: apartamento de práctica</h2><p>Este es el proyecto final, no una pregunta de la evaluación. Completa el caso ficticio y revisa tu borrador con los criterios. Puedes concluir que conviene esperar.</p>
     <details class="guided-visit-record"><summary>Retoma la evidencia del apartamento de práctica</summary><p>En este navegador: ${evidence.visit.length}/3 verificaciones de visita y ${evidence.documents.length}/3 discrepancias documentales revisadas. Son decisiones de práctica, no pruebas sobre un inmueble real. Puedes completar el proyecto aun sin fichas anteriores.</p><ul><li>El anuncio dice 78 m² sin indicar la base; el extracto didáctico dice 68 m² privados.</li><li>La reparación del piso fue informada; sigue pendiente de respaldo. El parqueadero se anuncia como privado; aún no se verificó qué derecho se incluye.</li></ul><p><a class="source-link" href="#leccion/6">Repasar visita</a> · <a class="source-link" href="#leccion/7">Repasar documentos</a></p></details>
     ${academicHandoffMarkup(10)}
+    <div class="academic-evidence"><h3>De la negociación al expediente</h3><p>${esc(negotiationRecap())}</p><p><a class="source-link" href="#leccion/9">Volver al ensayo de negociación</a></p></div>
     <div class="academic-evidence"><h3>Ficha para hacer el cálculo</h3><p>Precio anunciado: $280 millones. Ahorros: $60 millones; inicial: $56 millones; cierre estimado: $8,4 millones; reserva mínima: $10 millones. El escenario simulado en pesos ($224 millones a 20 años y 12,5 % EA) toma una cuota de $2.440.916 sin seguros. Ingresos netos: $8 millones al mes; otros gastos y deudas: $3,2 millones; costos recurrentes de vivienda: $500.000, no duplicados en la cuota ni en otros gastos. En el escenario adverso los ingresos bajan a $7 millones y los costos de vivienda suben a $800.000; cuota y otros gastos permanecen iguales. Puedes redondear saldos al millar más cercano.</p>
     <p><strong>Anuncios de práctica:</strong> A: $270 millones / 68 m² privados; B: $287 millones / 70 m² privados; C: $260 millones / 65 m² privados; D: $275 millones / 70 m² sin tipo de área. La microzona e inclusiones deben poder confirmarse; son precios pedidos, no cierres ni avalúos.</p></div>
     <form id="olivo-capstone-form">
@@ -256,7 +318,11 @@ function olivoCapstoneMarkup(){
       <button class="button button-primary button-small" type="submit">Revisar y guardar borrador</button>
     </form>
     <div data-capstone-feedback class="academic-feedback" role="status">${prior?capstoneReportMarkup(draft):''}</div>
-    <details class="guided-visit-record"><summary>Ver un ejemplo razonado después de intentarlo</summary><p>«Esperaría: el margen mensual se estrecha de unos $1,86 millones a unos $559.000 en el escenario adverso, y faltan $14,4 millones al cierre si se protege la reserva. Pediría al profesional que revise el soporte del parqueadero y aclararía la reparación del piso antes de comprometer dinero. Volvería a calcular si cambia el precio o la financiación.»</p></details>
+    <form data-capstone-export><p>Descarga lo guardado como resumen del caso. El archivo excluye deliberadamente la identidad, las notas de texto libre y los datos del perfil.</p><button type="submit" class="button button-outline">Descargar resumen del expediente (.txt)</button><p data-export-status role="status"></p></form>
+    <details class="guided-visit-record"><summary>Autoevaluar mi argumento con dos ejemplos</summary>
+    <p><strong>Respuesta débil:</strong> «Esperaría porque todavía hay dudas». No distingue cuánto falta ni qué evidencia permitiría cambiar la decisión.</p>
+    <p><strong>Respuesta razonada:</strong> «Esperaría: el margen mensual se estrecha de unos $1,86 millones a unos $559.000 en el escenario adverso, y faltan $14,4 millones al cierre si se protege la reserva. Pediría al profesional que revise el soporte del parqueadero y aclararía la reparación del piso antes de comprometer dinero. Volvería a calcular si cambia el precio o la financiación.»</p>
+    <p><strong>Antes de cerrar:</strong></p><ol><li>¿Nombré una cifra y expliqué su efecto en la decisión?</li><li>¿Distinguí lo observado de lo pendiente de comprobar?</li><li>¿Dije quién lo verifica, con qué soporte y qué haré si no llega?</li></ol></details>
     </section>`;
 }
 function saveOlivoCapstone(form){
@@ -266,6 +332,36 @@ function saveOlivoCapstone(form){
   academicEntry(10).draft=draft;
   const saved=saveAcademicLocal(), result=form.closest('#expediente-olivo')?.querySelector('[data-capstone-feedback]');
   if(result)result.innerHTML=capstoneReportMarkup(draft)+(saved?'':'<p>No se pudo guardar el borrador fuera de esta sesión.</p>');
+}
+function capstoneExportText(draft,evidence){
+  const titles={area:'Área por contrastar',luz:'Luz observada; falta comprobarla en otros horarios',piso:'Reparación informada, no confirmada',identidad:'Verificar la unidad y la matrícula',metraje:'Comparar 78 m² sin tipo con 68 m² privados',parqueadero:'Pedir soporte sobre el parqueadero'};
+  const numeric=CAPSTONE_FIELDS.map(item=>{
+    const value=capstoneCOP(draft[item.id]);
+    return item.label+': '+(value===null?'Pendiente':new Intl.NumberFormat('es-CO').format(value)+' COP');
+  });
+  const decisions={esperar:'Esperar y verificar',renegociar:'Revisar o renegociar el escenario','avance-condicionado':'Seguir evaluando, sin comprometer dinero'};
+  const tracked=ids=>ids.map(id=>titles[id]).filter(Boolean).map(value=>'• '+value).join('\n')||'Sin verificaciones registradas.';
+  const description=(rows,id)=>rows.find(([key])=>key===id)?.[1]||'Pendiente';
+  return [
+    'MENTOR INMOBILIARIO — EXPEDIENTE DE PRÁCTICA','Caso ficticio. No es asesoría ni autoriza una compra.',
+    'VISITA',tracked(evidence.visit),'DOCUMENTOS',tracked(evidence.documents),
+    'NEGOCIACIÓN',negotiationRecap(),'PRESUPUESTO REGISTRADO',...numeric,
+    'COMPARABLES',description(CAPSTONE_COMPARE,draft.comparables),
+    'EVIDENCIA CONTRASTADA',description(CAPSTONE_EVIDENCE,draft.evidencias),
+    'DECISIÓN PROVISIONAL',Object.hasOwn(decisions,draft.decision)?decisions[draft.decision]:'Pendiente',
+    'AUTOEVALUACIÓN','¿Qué cifra respalda la decisión? ¿Qué evidencia falta? ¿Qué haría cambiar la decisión?',
+    'Este archivo no incluye datos de cuenta, perfil ni respuestas escritas.',
+  ].join('\n\n')+'\n';
+}
+function downloadCapstone(){
+  const text=capstoneExportText(academicEntry(10).draft,academicOlivoHandoff());
+  const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+  const link=document.createElement('a');
+  link.href=url;link.download='mentor-expediente-de-practica.txt';
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const status=document.querySelector('[data-export-status]');
+  if(status)status.textContent='Resumen descargado con los datos del caso guardados.';
 }
 function academicOfficialSourceMarkup(id){
   const sources=academicReviewFor(id)?.sources;

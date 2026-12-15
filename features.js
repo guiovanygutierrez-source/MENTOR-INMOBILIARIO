@@ -85,7 +85,7 @@ function routeReviewSuggestions() {
 
   MODULES.forEach(module => {
     const attempt = state.attempts?.[module.id];
-    const revised = typeof ACADEMIC_QUIZ_VERSION !== 'undefined' && attempt?.quizBank === ACADEMIC_QUIZ_VERSION && academicReviewFor(module.id)?.questions?.length === 2;
+    const revised = typeof ACADEMIC_QUIZ_VERSION !== 'undefined' && attempt?.quizBank === ACADEMIC_QUIZ_VERSION && academicReviewFor(module.id)?.questions?.length === 3;
     if (attempt?.quizBank && !revised) {
       if (Number.isFinite(Number(state.scores?.[module.id])) && Number(state.scores[module.id]) < 100) add(module.id, 'Resultado guardado', 'Repasa el módulo con la evaluación disponible.');
       return;
@@ -172,9 +172,9 @@ function validateLearningBackup(data) {
   if (!isRecord(attempts) || Object.entries(attempts).some(([id, value]) => {
     if (!validId(Number(id)) || !isRecord(value)) return true;
     const answers = value.answers;
-    return !Array.isArray(answers) || answers.length !== 2 || answers.some(answer => !Number.isInteger(answer) || answer < 0 || answer > 2)
+    return !Array.isArray(answers) || ![2, 3].includes(answers.length) || answers.some(answer => !Number.isInteger(answer) || answer < 0 || answer > 2)
       || !Number.isInteger(value.count) || value.count < 1
-      || (value.correctCount !== undefined && (!Number.isInteger(value.correctCount) || value.correctCount < 0 || value.correctCount > 2));
+      || (value.correctCount !== undefined && (!Number.isInteger(value.correctCount) || value.correctCount < 0 || value.correctCount > answers.length));
   })) fail('Los intentos de evaluación del respaldo no son válidos.');
   const lessonHistory = progress.lessonHistory || [];
   if (!Array.isArray(lessonHistory) || lessonHistory.length > 5000 || lessonHistory.some(item => !isRecord(item) || !validId(item.id) || typeof item.correct !== 'boolean' || typeof item.at !== 'string' || Number.isNaN(Date.parse(item.at)))) fail('El historial de evaluaciones del respaldo no es válido.');

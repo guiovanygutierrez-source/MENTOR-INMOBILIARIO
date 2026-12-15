@@ -131,6 +131,24 @@ document.addEventListener('click', event => {
   if (button) seekLessonVideo(button);
 });
 
+const VIDEO_SELF_CHECKS = {
+  1:[199,'Antes de mirar otro anuncio, ¿qué dato comprobarías para saber si la vivienda te sirve?','Elige un criterio ligado al uso previsto. Por ejemplo, mide el tiempo real del trayecto si la quieres para vivir.'],
+  2:[153,'¿Qué dato haces coincidir antes de comparar dos valores por m²?','El tipo de área, además de zona, fecha, estado e inclusiones. Un aviso con área indefinida queda pendiente.'],
+  3:[198,'Si la cuota cabe en el mes, ¿qué falta comprobar antes de cerrar?','Que los ahorros cubran inicial y costos de cierre sin consumir la reserva. Son pruebas distintas.'],
+  4:[112,'¿Se confirma que un inmueble es VIS solo por estar sobre planos?','No. La fase y la categoría se registran aparte. Para la categoría pide respaldo.'],
+  5:[110,'¿Contarías una ayuda preasignada como efectivo disponible?','No. Confirma estado, fecha de giro, destinatario y aplicación al inmueble antes de incluirla.'],
+  6:[90,'Si ves una mancha y te dicen que ya la arreglaron, ¿qué queda pendiente?','Viste la mancha; el arreglo te lo informaron. Pide soporte y verifica el origen y el alcance.'],
+  7:[150,'¿Por qué la dirección sola no identifica la unidad correcta?','Un edificio puede tener varias unidades. Cruza unidad y matrícula en los documentos pertinentes.'],
+  8:[252,'Si el ingreso anual ya descuenta los meses vacíos, ¿qué haces con la vacancia?','No la restes dos veces. Usa el ingreso efectivo y registra cada costo una sola vez.'],
+  9:[234,'Si piden un anticipo y un soporte no coincide, ¿qué haces primero?','Pausa el pago y define qué documento debe aclarar la inconsistencia, quién lo revisa y cuándo.'],
+  10:[344,'¿Qué debería explicar tu decisión provisional además de lo que elegiste?','Qué evidencia la respalda, qué falta y qué condición cambiaría tu decisión.'],
+};
+function lessonVideoSelfCheck(moduleId,index){
+  const item=VIDEO_SELF_CHECKS[moduleId];
+  if(index || !item)return '';
+  const [time,prompt,answer]=item;
+  return `<div class="lesson-video-practice"><p><strong>Chequeo sin nota</strong> · después de ${videoMinute(time)} o de la lectura. Intenta responder primero: ${esc(prompt)}</p><details class="lesson-video-reading"><summary>Ver una respuesta razonada</summary><p>${esc(answer)}</p></details></div>`;
+}
 function lessonVideoCard(moduleId) {
   const videos = LESSON_VIDEOS[moduleId];
   if (!videos?.length) return '';
@@ -140,7 +158,7 @@ function lessonVideoCard(moduleId) {
     const remoteUrl = `${LESSON_VIDEO_REMOTE_BASE}/${video.file}`;
     const isLocalApp = ['localhost', '127.0.0.1'].includes(window.location.hostname);
     const sourceUrl = isLocalApp ? localUrl : remoteUrl;
-    const caption = `/mentor-subtitulos/${video.file.split('-')[0]}.vtt`;
+    const caption = `/mentor-subtitulos/${video.file.split('-')[0]}.vtt?v=20261215-revision`;
     const label = video.label || (index ? 'AMPLÍA EL TEMA' : 'APRENDE EN VIDEO');
     return `<section class="lesson-video-card" aria-label="${esc(label)}: ${esc(video.title)}">
       <div class="lesson-video-copy"><div class="lesson-video-meta"><span>${esc(label)}</span>${video.duration ? `<span>Duración ${esc(video.duration)}</span>` : ''}</div>
@@ -150,6 +168,7 @@ function lessonVideoCard(moduleId) {
           Tu navegador no puede reproducir este video. Actualiza el navegador para continuar.
           <track kind="captions" srclang="es" label="Español (automáticos)" src="${esc(caption)}">
         </video>
+        ${lessonVideoSelfCheck(moduleId,index)}
         ${[2,3,8].includes(moduleId)?`<p class="lesson-video-practice"><a class="button button-outline button-small" href="#herramientas/${{2:'propiedades',3:'compra',8:'inversion'}[moduleId]}">Probar el caso ficticio en la herramienta</a></p>`:''}
         ${moduleId===6?'<p class="lesson-video-practice">Hacia 1:30 empieza la visita del inmueble. Después, <a href="#visita-practica" data-scroll-visit>haz el recorrido interactivo</a>.</p>':moduleId===7&&index===0?'<p class="lesson-video-practice">Después de la cápsula, <a href="#documentos-olivo" data-scroll-visit>contrasta los documentos del apartamento de práctica</a>.</p>':''}
       </div>
