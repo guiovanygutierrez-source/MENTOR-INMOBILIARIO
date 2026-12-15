@@ -57,8 +57,8 @@ test('la aplicación incluye los diez módulos educativos y sus elementos pedag�
   assert.match(css, /@media\(max-width:760px\)/);
   assert.match(css, /\.field-grid\s*\{\s*grid-template-columns:1fr; gap:11px/);
   assert.match(css, /\.field input,\.field select,\.mentor-case-fields \.field input,\.modal \.field input,\.modal select,#mentor-analysis-type\s*\{\s*min-height:44px; font-size:16px/);
-  assert.match(app, /studio-hero-drawing/, 'la portada debe incluir la lámina arquitectónica didáctica');
-  assert.match(app, /data-three-scene="home"/);
+  assert.match(app, /notebook-brief/, 'la portada prioriza la ficha de aprendizaje sobre una ilustración decorativa');
+  assert.match(app, /Al terminar podrás/);
   assert.match(css, /--navy:#081321/);
   assert.match(css, /\.studio-fallback-drawing/);
   assert.match(scene, /three@0\.187\.0\/build\/three\.module\.js/);
@@ -68,6 +68,7 @@ test('la aplicación incluye los diez módulos educativos y sus elementos pedag�
   assert.match(scene, /se conserva el esquema estático/);
   const visual = fs.readFileSync('src/visuals.jsx', 'utf8');
   assert.match(visual, /@react-three\/fiber/);
+  assert.match(visual, /root\.render\(key === 'inicio' \? null/);
   assert.match(visual, /ScrollControls/);
   assert.match(visual, /framer-motion/);
   assert.match(visual, /kind:\s*'finance'/);
@@ -112,6 +113,21 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   const api = context.__spec;
   assert.match(el('#page-content').innerHTML, /TU SIGUIENTE PASO/);
   assert.match(el('#page-content').innerHTML, /Pregúntale a Mentor/);
+  const home = el('#page-content').innerHTML;
+  assert.match(home, /Expediente de compra/);
+  assert.match(home, /Al terminar podrás/);
+  assert.match(home, /<details class="notebook-brief"[^>]*>[\s\S]*?<li>/);
+  assert.ok(home.indexOf('studio-actions') < home.indexOf('studio-plan'), 'el siguiente paso va antes del plano');
+  assert.ok(home.indexOf('studio-plan') < home.indexOf('dashboard-progress'), 'el plano es parte del expediente principal');
+  assert.match(home, /class="plan-step"/);
+  assert.doesNotMatch(home, /data-apartment-tour-host/);
+  assert.match(home, /Ver el módulo 6 en la ruta/);
+  assert.doesNotMatch(api.lessonPage(6), /data-apartment-tour-host/, 'el laboratorio no esquiva el bloqueo de la lección');
+  assert.match(fs.readFileSync('src/visuals.jsx','utf8'), /import\('\.\/ApartmentPanorama\.jsx'\)/);
+
+  assert.equal((home.match(/class="home-plan"/g) || []).length, 1);
+  assert.doesNotMatch(home, /data-three-scene="home"/);
+
   const routeMarkup = api.routePage();
   assert.match(routeMarkup, /Proyecto final/);
   assert.match(routeMarkup, /data-export-learning/);
@@ -162,6 +178,21 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   for (let id = 1; id <= 10; id++) {
     api.getState().completed = Array.from({length: id - 1}, (_, i) => i + 1);
     const page = api.lessonPage(id);
+    if(id===6){
+      assert.match(page, /Empezar la visita/);
+      assert.match(page, /data-apartment-tour-host tabindex="-1" hidden/);
+      assert.ok(page.indexOf('Buscar y revisar') < page.indexOf('id="visita-practica"'));
+      assert.ok(page.indexOf('id="visita-practica"') < page.indexOf('Negociar, separar y prometer'));
+      assert.match(page, /Hacia 1:30/);
+    }else if(id===7){
+      assert.match(page, /Abrir revisión documental/);
+      assert.match(page, /data-olivo-lab="documents"/);
+      assert.ok(page.indexOf('Estudio de títulos') < page.indexOf('id="documentos-olivo"'));
+      assert.match(page, /contrasta los documentos del apartamento Olivo/);
+    }else{
+      assert.doesNotMatch(page, /data-apartment-tour-host/);
+    }
+
     assert.ok(page.includes(api.modules[id - 1].lesson.title), `no se renderizó el módulo ${id}`);
     for (const section of ['Ejemplo en Colombia', 'Caso práctico', 'Comprueba lo aprendido', 'Resumen de la lección']) assert.ok(page.includes(section), `falta ${section} en el módulo ${id}`);
     assert.ok(page.includes('id="section-0"'));

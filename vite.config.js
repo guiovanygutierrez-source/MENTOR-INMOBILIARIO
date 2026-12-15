@@ -11,12 +11,7 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     sourcemap: false,
-    rolldownOptions: {
-      output: {
-        codeSplitting: {
-          groups: [{ name: 'vendor', test: /node_modules[\\/]/, minSize: 20_000, maxSize: 400_000 }],
-        },
-      },
-    },
+    // Keep the bundler's dependency ordering; forced vendor groups can split cyclic runtime imports.
+
   },
 });

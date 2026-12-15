@@ -362,7 +362,7 @@ function pageKey() {
   const hash = location.hash.slice(1) || 'inicio';
   if (hash.startsWith('leccion/')) return 'leccion';
   if (hash.startsWith('herramientas')) return 'herramientas';
-  if (/^(section-\d+|lesson-quiz)$/.test(hash) && document.body.dataset.view === 'leccion') return 'leccion';
+  if (/^(section-\d+|lesson-quiz|visita-practica|documentos-olivo)$/.test(hash) && document.body.dataset.view === 'leccion') return 'leccion';
   return PAGE_SCENES[hash] ? hash : 'inicio';
 }
 
@@ -380,6 +380,65 @@ function positionCanvas(host, key) {
   if (shouldDock && key !== 'inicio') target.classList.add('experience-anchor');
 }
 
+function installApartmentTour() {
+  let active = null;
+  const dispose = () => {
+    if (!active) return;
+    active.root?.unmount();
+    active = null;
+  };
+  const open = async (event) => {
+    const trigger = event.target.closest?.('[data-open-apartment-tour]');
+    if (!trigger) return;
+    const host = trigger.closest('.apartment-tour')?.querySelector('[data-apartment-tour-host]');
+    if (!host) return;
+    const documents = trigger.dataset.olivoLab === 'documents';
+    if (active?.host === host) {
+      dispose();
+      host.hidden = true;
+      host.removeAttribute('aria-busy');
+      host.textContent = '';
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.textContent = documents ? 'Abrir revisión documental ↗' : 'Empezar la visita ↗';
+      return;
+    }
+    dispose();
+    const instance = active = { host, root: null };
+    host.hidden = false;
+    host.setAttribute('aria-busy', 'true');
+    const message = document.createElement('p');
+    message.setAttribute('role', 'status');
+    message.textContent = documents ? 'Cargando documentos del caso…' : 'Cargando recorrido…';
+    host.replaceChildren(message);
+    trigger.setAttribute('aria-expanded', 'true');
+    trigger.textContent = documents ? 'Cerrar revisión documental' : 'Cerrar recorrido';
+    try {
+      const { default: Lab } = await (documents ? import('./OlivoDocuments.jsx') : import('./ApartmentPanorama.jsx'));
+      if (active !== instance || !host.isConnected) return;
+      host.replaceChildren();
+      instance.root = createRoot(host);
+      instance.root.render(<Lab />);
+      host.focus({ preventScroll: true });
+    } catch {
+      if (active !== instance || !host.isConnected) return;
+      message.textContent = documents ? 'No se pudo cargar el caso. Puedes continuar con la lectura sobre el certificado y el estudio de títulos.' : 'No se pudo cargar el recorrido. En tu visita, comprueba la circulación, la luz y los acabados.';
+    } finally {
+      if (active === instance) host.removeAttribute('aria-busy');
+    }
+  };
+  const observer = new MutationObserver(() => {
+    if (active && !active.host.isConnected) dispose();
+  });
+  const content = document.getElementById('page-content');
+  if (content) observer.observe(content, { childList: true, subtree: true });
+  document.addEventListener('click', open);
+  return () => {
+    observer.disconnect();
+    document.removeEventListener('click', open);
+    dispose();
+  };
+}
+
 function mount() {
   const host = document.getElementById('experience-root');
   if (!host) return;
@@ -388,6 +447,7 @@ function mount() {
   window.__mentorPointer = [0, 0];
   window.__mentorSceneState = readSceneState();
   const root = createRoot(host);
+  const removeApartmentTour = installApartmentTour();
   let frame = 0;
 
   const syncState = () => {
@@ -412,7 +472,7 @@ function mount() {
         document.querySelector('.studio-hero-drawing')?.removeAttribute('data-three-ready');
       }
       currentKey = key;
-      root.render(<Experience key={key} scene={PAGE_SCENES[key]} host={host} />);
+      root.render(key === 'inicio' ? null : <Experience key={key} scene={PAGE_SCENES[key]} host={host} />);
     }
     syncState();
   };
@@ -430,6 +490,7 @@ function mount() {
 
   window.addEventListener('pagehide', () => {
     mutations.disconnect();
+    removeApartmentTour();
     root.unmount();
     document.removeEventListener('input', syncState);
     document.removeEventListener('click', syncState);

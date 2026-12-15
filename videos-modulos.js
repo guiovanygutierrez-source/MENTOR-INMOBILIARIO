@@ -34,6 +34,7 @@ function lessonVideoCard(moduleId) {
         <video class="lesson-video-player" controls playsinline preload="metadata" aria-label="${esc(video.title)}" src="${esc(sourceUrl)}" type="video/mp4">
           Tu navegador no puede reproducir este video. Actualiza el navegador para continuar.
         </video>
+        ${moduleId===6?'<p class="lesson-video-practice">Hacia 1:30 empieza la visita del inmueble. Después, <a href="#visita-practica" data-scroll-visit>practica con el apartamento Olivo</a>.</p>':moduleId===7&&index===0?'<p class="lesson-video-practice">Después de la cápsula, <a href="#documentos-olivo" data-scroll-visit>contrasta los documentos del apartamento Olivo</a>.</p>':''}
       </div>
     </section>`;
   }).join('');
