@@ -79,23 +79,6 @@ function academicCaseLink(id){
  const title=id===10?'Recupera las evidencias de tu visita':id===7?'Continúa el caso de práctica con documentos':id===8?'Evalúa el apartamento de práctica desde la rama de inversión':'Usa la visita como punto de partida';
  return `<aside class="case-lesson-link"><strong>${title}</strong><p>La visita guiada del módulo 6 guarda tres verificaciones del apartamento de práctica en este navegador.</p><a class="source-link" href="${ready?'#leccion/6':'#ruta'}">${ready?'Volver al módulo 6':'Ver el módulo 6 en la ruta'} →</a>${[8,9,10].includes(id)&&isUnlocked(7)?' · <a class="source-link" href="#leccion/7">Repasar documentos en el módulo 7 →</a>':''}</aside>`;
 }
-function dashboardFieldNotes(){
- const practice=previsitRead();
- const listing=practice.listing?PREVISIT_LISTINGS[practice.listing]:null;
- const estimate=listing&&practice.reviewed?previsitBudget(listing,practice.month):null;
- const check=PREVISIT_GOALS[practice.goal];
- const routeEvidence=academicOlivoHandoff();
- const priority=routeEvidence.visit.length===3?'Contrastar la visita con los documentos':check?check[0]:'Verificar área y estado';
- const details=routeEvidence.visit.length===3?'Ya registraste las tres observaciones de la visita.':check?check[1]:'Lo publicado es un punto de partida: pide el plano y revisa el estado.';
- return `<section class="dossier-field-notes" aria-labelledby="dossier-notes-title">
-   <div class="dossier-section-head"><div><p class="dossier-kicker">CASO FICTICIO</p><h2 id="dossier-notes-title">Decisiones de práctica</h2></div><p>Se guardan en este navegador.</p></div>
-   <dl class="dossier-ledger">
-     <div><dt><span aria-hidden="true">01</span> Anuncio elegido</dt><dd><strong>${listing?esc(listing.label):'Sin elegir'}</strong><small>${listing?`${previsitMoney(listing.price)} COP de precio pedido · ${listing.area} m² privados`:'Compara anuncios en el módulo 2.'}</small></dd></div>
-     <div><dt><span aria-hidden="true">02</span> Presupuesto</dt><dd><strong>${estimate?`${previsitMoney(estimate.savingsGap)} de faltante al cierre`:'Sin lectura guardada'}</strong><small>${estimate?`${previsitMoney(estimate.monthlyBalance)} de margen en el mes ${practice.month==='adverso'?'difícil':'base'}`:'Guarda el escenario que revises en el módulo 3.'}</small></dd></div>
-     <div><dt><span aria-hidden="true">03</span> Qué comprobar</dt><dd><strong>${esc(priority)}</strong><small>${esc(details)}</small></dd></div>
-   </dl>
- </section>`;
-}
 function dashboard(){
  const next=nextModule(), completed=completedCount(), finished=completed>=MODULES.length;
  const profile=state.profile||{};

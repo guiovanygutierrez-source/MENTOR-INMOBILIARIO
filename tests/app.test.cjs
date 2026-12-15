@@ -108,7 +108,7 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync('core.js', 'utf8'), context);
-  const source = fs.readFileSync('lecciones-ampliadas.js', 'utf8') + '\n' + fs.readFileSync('academic-review.js', 'utf8') + '\n' + fs.readFileSync('academic-practice.js', 'utf8') + '\n' + fs.readFileSync('olivo-first-look.js', 'utf8') + '\n' + fs.readFileSync('features.js', 'utf8') + '\n' + fs.readFileSync('videos-modulos.js', 'utf8') + '\n' + fs.readFileSync('mentor-engine.js', 'utf8') + '\n' + fs.readFileSync('app.js', 'utf8') + '\n;globalThis.__spec={render,routePage,lessonPage,academicLessonQuestions,glossaryMatches,mentorReply,sendMentorQuestion,mentorContainsSensitiveData,getMentorResponse:()=>latestMentorResponse,analyzeMentorScenario:(type,input)=>MentorAssistant.analyzeScenario(type,input),glossaryPage,mentorPage,renderActiveTool,personalizedPlan,loanTable,propertyTable,achievementsPanel,activityPanel,number,parseCOP,formatCOPExample,field,buyScenarioSuggestion,calcBuy,getState:()=>state,setHash:x=>location.hash=x,setTool:x=>activeTool=x,modules:MODULES,extras:LESSON_EXTRAS,createLearningBackup,validateLearningBackup,restoreLearningBackup};';
+  const source = fs.readFileSync('lecciones-ampliadas.js', 'utf8') + '\n' + fs.readFileSync('academic-review.js', 'utf8') + '\n' + fs.readFileSync('academic-practice.js', 'utf8') + '\n' + fs.readFileSync('olivo-first-look.js', 'utf8') + '\n' + fs.readFileSync('dashboard-atlas.js', 'utf8') + '\n' + fs.readFileSync('features.js', 'utf8') + '\n' + fs.readFileSync('videos-modulos.js', 'utf8') + '\n' + fs.readFileSync('mentor-engine.js', 'utf8') + '\n' + fs.readFileSync('app.js', 'utf8') + '\n;globalThis.__spec={render,routePage,lessonPage,academicLessonQuestions,glossaryMatches,mentorReply,sendMentorQuestion,mentorContainsSensitiveData,getMentorResponse:()=>latestMentorResponse,analyzeMentorScenario:(type,input)=>MentorAssistant.analyzeScenario(type,input),glossaryPage,mentorPage,renderActiveTool,personalizedPlan,loanTable,propertyTable,achievementsPanel,activityPanel,number,parseCOP,formatCOPExample,field,buyScenarioSuggestion,calcBuy,getState:()=>state,setHash:x=>location.hash=x,setTool:x=>activeTool=x,modules:MODULES,extras:LESSON_EXTRAS,createLearningBackup,validateLearningBackup,restoreLearningBackup};';
   vm.runInContext(source, context);
   const api = context.__spec;
   assert.match(el('#page-content').innerHTML, /TU SIGUIENTE PASO/);
@@ -119,7 +119,8 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   assert.match(home, /<details class="notebook-brief dashboard-dossier-extras"[^>]*>[\s\S]*?<li>/);
   assert.match(home, /dossier-cover-figure/);
   assert.match(home, /Continuar mi ruta/);
-  assert.match(home, /Sin lectura guardada/);
+  assert.match(home, /Explora tu expediente/);
+  assert.equal((home.match(/data-atlas-key=/g)||[]).length,3);
   assert.ok(home.indexOf('dossier-continue') < home.indexOf('dossier-field-notes'), 'el siguiente paso va antes de las decisiones');
   assert.ok(home.indexOf('dossier-field-notes') < home.indexOf('dashboard-progress'), 'las decisiones van antes del avance');
   assert.ok(home.indexOf('dashboard-progress') < home.indexOf('studio-plan'), 'el plano sigue disponible como recurso secundario');
