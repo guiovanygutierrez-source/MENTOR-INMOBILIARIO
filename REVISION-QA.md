@@ -8,7 +8,7 @@ Ejecuta este recorrido en un perfil de navegador de prueba o antes de crear prog
 - Revisar que la portada incluya la escena isométrica y que el contenido no quede detrás del arte.
 - Entrar a **Ruta de aprendizaje**; comprobar diez módulos, candados secuenciales y controles de respaldo.
 - Abrir el módulo 1; revisar navegación por secciones, notas y evaluación. En el perfil de prueba, aprobar y confirmar el desbloqueo del módulo 2.
-- Entrar a **Herramientas**; cambiar entre compra, créditos, propiedades e inversión. Revisar resultados con cifras ficticias.
+- Entrar a **Herramientas**; cambiar entre compra, créditos, propiedades e inversión. Revisar resultados con cifras ficticias. En compra, probar una reserva que supere el ahorro disponible tras cerrar y costos de vivienda que dejen el saldo mensual en negativo. Confirmar que se muestran ambos avisos y que dejar los campos opcionales vacíos no cambia los cálculos previos.
 - Revisar **Glosario**, búsqueda global y **Mi mentor**. No activar IA ni búsqueda web como parte de una prueba visual ordinaria; las consultas envían contexto a Google y la búsqueda puede tener costo.
 
 ## Teléfono

@@ -19,7 +19,7 @@
     const count = years * 12;
     return monthlyRate === 0 ? amount / count : amount * monthlyRate / (1 - Math.pow(1 + monthlyRate, -count));
   }
-  function homePurchaseScenario({ price, savings, income, expenses, downPayment, termYears, annualRatePercent, closingCostPercent }) {
+  function homePurchaseScenario({ price, savings, income, expenses, downPayment, termYears, annualRatePercent, closingCostPercent, emergencyReserve = 0, monthlyHousingCosts = 0 }) {
     const p = finiteNonNegative(price, 'El precio');
     const saved = finiteNonNegative(savings, 'Los ahorros');
     const monthlyIncome = finiteNonNegative(income, 'Los ingresos');
@@ -32,11 +32,16 @@
     const principal = p - down;
     const installment = monthlyPayment(principal, rate, years);
     const closingCosts = p * costPercent / 100;
+    const reserve = finiteNonNegative(emergencyReserve, 'La reserva');
+    const housingCosts = finiteNonNegative(monthlyHousingCosts, 'Los costos mensuales de vivienda');
+    const cashAfterClosing = saved - down - closingCosts;
+    const monthlyOutflow = installment + monthlyExpenses + housingCosts;
     return {
-      principal, installment, closingCosts,
-      savingsGap: Math.max(0, down + closingCosts - saved),
+      principal, installment, closingCosts, cashAfterClosing,
+      monthlyBalance: monthlyIncome ? monthlyIncome - monthlyOutflow : null,
+      savingsGap: Math.max(0, reserve - cashAfterClosing),
       paymentToIncomePercent: monthlyIncome ? 100 * installment / monthlyIncome : null,
-      paymentAndExpensesToIncomePercent: monthlyIncome ? 100 * (installment + monthlyExpenses) / monthlyIncome : null,
+      paymentAndExpensesToIncomePercent: monthlyIncome ? 100 * monthlyOutflow / monthlyIncome : null,
     };
   }
   function investmentScenario({ price, monthlyRent, vacantMonths, monthlyOperatingCosts, monthlyDebtPayment, investedCapital }) {

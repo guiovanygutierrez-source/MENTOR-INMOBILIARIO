@@ -375,7 +375,7 @@ const MentorAssistant = (() => {
       return response({
         reading: 'No tengo base para responderte con rigor: esta herramienta está enfocada en vivienda y decisiones inmobiliarias en Colombia.',
         facts: 'No estoy conectado a internet ni a un modelo de IA; no puedo verificar hechos actuales a partir de tu pregunta.',
-        steps: ['Reformula la pregunta indicando si trata de comprar, vender, arrendar, financiar, invertir o revisar documentos.', 'Para asuntos legales o financieros vigentes, contrastaré la orientación con una fuente oficial y marcaré lo que no puedo confirmar.'],
+        steps: ['Reformula la pregunta indicando si trata de comprar, vender, arrendar, financiar, invertir o revisar documentos.', 'Para asuntos legales o financieros vigentes, consulta la fuente oficial. Este modo local no puede verificar si la información sigue vigente.'],
         missing: 'El contexto inmobiliario de tu pregunta y la decisión que intentas tomar.',
         confidence: 'Baja: todavía no identifico un tema inmobiliario concreto.',
         sources: [],

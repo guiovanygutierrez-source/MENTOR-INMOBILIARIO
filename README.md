@@ -4,16 +4,21 @@ Plataforma educativa responsive en español para aprender a evaluar y comprar vi
 
 ## Iniciar
 
-Se necesita Python 3 para el servidor local y Node.js 18 o posterior para ejecutar las pruebas.
+Requisitos: [Node.js compatible con Vite 8](https://vite.dev/guide/) (20.19+ dentro de la serie 20, o 22.12+) y Python 3 para el servidor local y sus pruebas. Instala primero las dependencias del proyecto:
 
 ```sh
-npm start
+npm ci
 ```
 
-El servidor muestra en consola la dirección local que quedó disponible. Para ejecutar las pruebas:
+**Recorrido local completo.** Crea un archivo `.env` privado a partir de `.env.example`, con los valores de tu entorno de prueba según `SUPABASE-SETUP.md`. Ejecuta `python iniciar.py` o abre `ABRIR MENTOR.bat` en Windows. El lanzador compila la web en `dist/`, inicia el servidor Python y muestra la URL local. No necesitas activar Gemini para probar el simulador.
+
+**Desarrollo con recarga automática.** Ejecuta `npm start` para iniciar Vite en el puerto 5173. Vite no inicia el servidor Python: para que funcione `/api`, ejecuta por separado `MENTOR_PORT=18765 python mentor_server.py` (sintaxis de shell POSIX). Asegúrate de que el servidor use el puerto 18765 que espera el proxy de `vite.config.js`. Si usas autenticación con confirmación por correo, configura también la URL local correspondiente en Supabase.
+
+**Verificación antes de publicar:**
 
 ```sh
 npm test
+npm run build
 ```
 
 ## Lo que incluye
@@ -31,7 +36,7 @@ npm test
 
 ## Arquitectura actual
 
-`index.html` aporta el punto de entrada semántico, `styles.css` y `premium.css` el diseño adaptable, `app.js` gestiona vistas y progreso de la cuenta, `supabase-auth.js` administra Auth y sincronización, `mentor-engine.js` contiene las reglas explícitas del mentor, `core.js` los cálculos reutilizables y `mentor_server.py` el servidor local y endpoint opcional de IA. No hay framework ni paquetes de runtime locales; el cliente oficial `supabase-js` se carga por CDN. El progreso académico se almacena en Supabase y se separa por usuario mediante RLS. La sesión de autenticación queda en el navegador; datos de simuladores y chats no se sincronizan.
+`index.html` aporta el punto de entrada semántico, `styles.css` y `premium.css` el diseño adaptable, `app.js` gestiona vistas y progreso de la cuenta, `supabase-auth.js` administra Auth y sincronización, `mentor-engine.js` contiene las reglas explícitas del mentor, `core.js` los cálculos reutilizables y `mentor_server.py` el servidor local y endpoint opcional de IA. Vite compila la app; React, Three.js y Framer Motion aportan las visualizaciones. El cliente oficial `supabase-js` se carga por CDN. El progreso académico se almacena en Supabase y se separa por usuario mediante RLS. La sesión de autenticación queda en el navegador; datos de simuladores y chats no se sincronizan.
 
 ## Camino para una versión multiusuario
 

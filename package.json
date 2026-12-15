@@ -12,7 +12,7 @@
     "test": "node --test && python -m unittest discover -s tests -p test_mentor_server.py"
   },
   "engines": {
-    "node": ">=18"
+    "node": "^20.19.0 || >=22.12.0"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

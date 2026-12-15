@@ -70,8 +70,8 @@ test('la aplicación incluye los diez módulos educativos y sus elementos pedag�
   assert.match(visual, /@react-three\/fiber/);
   assert.match(visual, /ScrollControls/);
   assert.match(visual, /framer-motion/);
-  assert.match(visual, /kind:'finance'/);
-  assert.match(visual, /kind:'nodes'/);
+  assert.match(visual, /kind:\s*'finance'/);
+  assert.match(visual, /kind:\s*'nodes'/);
   assert.match(app, /home-plan/, 'el plano debe ofrecer zonas interactivas para practicar');
   assert.match(css, /\.plan-zone:hover path/);
   assert.match(css, /prefers-reduced-motion:reduce/);
@@ -90,7 +90,8 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
       value: '', textContent: '', innerHTML: '', open: false,
       classList: { add(){}, remove(){}, toggle(){}, contains(){return false;} }, style: {}, setAttribute(){},
       addEventListener(){}, showModal(){ this.open = true; }, close(){ this.open = false; },
-      scrollIntoView(){}, scrollTo(){}, focus(){},
+      scrollIntoView(){}, scrollTo(){}, focus(){}, remove(){},
+      insertAdjacentHTML(_position, markup){ this.innerHTML = markup; },
     });
     return elements.get(selector);
   };
@@ -102,10 +103,11 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
     localStorage: { getItem: key => store.get(key) || null, setItem: (key, value) => store.set(key, value) },
     FormData: class { get(name){ const index = Number(name.slice(name.lastIndexOf('-') + 1)); return context.__quizAnswers?.[index] ?? context.__quizAnswer ?? null; } }, __quizAnswer: '99',
     setTimeout: () => 1, clearTimeout(){}, console, Intl, Date, JSON, Math, Number, String, Array, URL,
-    structuredClone, MentorCore: require('../core.js'),
+    structuredClone,
   };
   vm.createContext(context);
-  const source = fs.readFileSync('lecciones-ampliadas.js', 'utf8') + '\n' + fs.readFileSync('features.js', 'utf8') + '\n' + fs.readFileSync('videos-modulos.js', 'utf8') + '\n' + fs.readFileSync('mentor-engine.js', 'utf8') + '\n' + fs.readFileSync('app.js', 'utf8') + '\n;globalThis.__spec={render,routePage,lessonPage,mentorReply,sendMentorQuestion,mentorContainsSensitiveData,getMentorResponse:()=>latestMentorResponse,analyzeMentorScenario:(type,input)=>MentorAssistant.analyzeScenario(type,input),glossaryPage,mentorPage,renderActiveTool,personalizedPlan,loanTable,propertyTable,achievementsPanel,activityPanel,number,parseCOP,formatCOPExample,field,buyScenarioSuggestion,getState:()=>state,setHash:x=>location.hash=x,setTool:x=>activeTool=x,modules:MODULES,extras:LESSON_EXTRAS,createLearningBackup,validateLearningBackup,restoreLearningBackup};';
+  vm.runInContext(fs.readFileSync('core.js', 'utf8'), context);
+  const source = fs.readFileSync('lecciones-ampliadas.js', 'utf8') + '\n' + fs.readFileSync('features.js', 'utf8') + '\n' + fs.readFileSync('videos-modulos.js', 'utf8') + '\n' + fs.readFileSync('mentor-engine.js', 'utf8') + '\n' + fs.readFileSync('app.js', 'utf8') + '\n;globalThis.__spec={render,routePage,lessonPage,mentorReply,sendMentorQuestion,mentorContainsSensitiveData,getMentorResponse:()=>latestMentorResponse,analyzeMentorScenario:(type,input)=>MentorAssistant.analyzeScenario(type,input),glossaryPage,mentorPage,renderActiveTool,personalizedPlan,loanTable,propertyTable,achievementsPanel,activityPanel,number,parseCOP,formatCOPExample,field,buyScenarioSuggestion,calcBuy,getState:()=>state,setHash:x=>location.hash=x,setTool:x=>activeTool=x,modules:MODULES,extras:LESSON_EXTRAS,createLearningBackup,validateLearningBackup,restoreLearningBackup};';
   vm.runInContext(source, context);
   const api = context.__spec;
   assert.match(el('#page-content').innerHTML, /TU SIGUIENTE PASO/);
@@ -140,6 +142,23 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   assert.match(api.field('buy-price', 'Precio', '280000000'), /type="text"[^>]+data-format="cop"/);
   assert.match(api.buyScenarioSuggestion({gap:5_000_000,monthly:2_000_000,income:8_000_000,expenses:3_000_000}), /VIS o VIP/);
   assert.match(api.buyScenarioSuggestion({gap:0,monthly:6_000_000,income:8_000_000,expenses:3_000_000}), /supera/);
+  api.setTool('compra');
+  assert.match(api.renderActiveTool(), /id="buy-reserve"/);
+  assert.match(api.renderActiveTool(), /id="buy-housing-costs"/);
+  const fictitiousPurchase = {
+    'buy-price':'296.000.000', 'buy-savings':'60.000.000', 'buy-income':'4.000.000',
+    'buy-expenses':'2.600.000', 'buy-down':'56.000.000', 'buy-term':'20',
+    'buy-rate':'0', 'buy-cost-rate':'0', 'buy-reserve':'10.000.000', 'buy-housing-costs':'500.000',
+  };
+  for (const [id, value] of Object.entries(fictitiousPurchase)) el(id).value = value;
+  api.calcBuy();
+  const purchase = el('[data-result-host]').innerHTML;
+  assert.match(purchase, /Faltante para cerrar y conservar la reserva<\/small><strong>[^<]*6\.000\.000/);
+  assert.match(purchase, /102\.5%/);
+  assert.match(purchase, /supera tus ingresos en [^<]*100\.000/);
+  const localUnknown = api.mentorReply('¿Cómo se hace una tortilla?');
+  assert.match(localUnknown, /consulta la fuente oficial/);
+  assert.doesNotMatch(localUnknown, /contrastar[eé]/i);
   for (let id = 1; id <= 10; id++) {
     api.getState().completed = Array.from({length: id - 1}, (_, i) => i + 1);
     const page = api.lessonPage(id);
