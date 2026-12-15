@@ -88,7 +88,7 @@ function dashboard(){
   ${learningWalk({goal:esc(goal),nextId:next.id,nextTitle:esc(next.title),finished,comparable:isUnlocked(2)})}
   ${dashboardFieldNotes()}
   ${parkingChallenge()}
-  <section class="dashboard-progress"><div class="section-head"><h2>Tu avance</h2><a href="#ruta" class="text-link">Ver los 10 módulos →</a></div><div class="progress-line-panel"><div><strong>${completed} de ${MODULES.length} módulos completados</strong><p>${finished?'Puedes repasar cualquier módulo y consultar tu expediente.':'Cada evaluación aprobada abre el siguiente paso.'}</p></div><div class="progress-track" role="progressbar" aria-label="Progreso de aprendizaje" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progressPct()}"><div class="progress-fill" style="width:${progressPct()}%"></div></div><span>${progressPct()}%</span></div></section>
+  ${learningBuilding({nextId:next.id,modules:MODULES.map(({id,title})=>({id,title:esc(title),completed:state.completed.includes(id),available:isUnlocked(id)}))})}
   ${olivoLearningStatus()}${learningPathPreview()}${savedLessonsPanel()}${achievementsPanel()}${activityPanel()}
   <details class="notebook-brief dashboard-dossier-extras"><summary>Plano y recursos de estudio <span aria-hidden="true">+</span></summary>
    ${dashboardPlan()}${academicCaseLink(6)}
