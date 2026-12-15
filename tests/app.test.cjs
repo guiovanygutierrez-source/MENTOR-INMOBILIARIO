@@ -108,7 +108,7 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync('core.js', 'utf8'), context);
-  const source = fs.readFileSync('lecciones-ampliadas.js', 'utf8') + '\n' + fs.readFileSync('academic-review.js', 'utf8') + '\n' + fs.readFileSync('academic-practice.js', 'utf8') + '\n' + fs.readFileSync('olivo-first-look.js', 'utf8') + '\n' + fs.readFileSync('dashboard-atlas.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/recorrido.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/parqueadero.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/edificio.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/ruta-estudio.js', 'utf8') + '\n' + fs.readFileSync('features.js', 'utf8') + '\n' + fs.readFileSync('videos-modulos.js', 'utf8') + '\n' + fs.readFileSync('mentor-engine.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/herramientas-estudio.js', 'utf8') + '\n' + fs.readFileSync('public/interior/glosario.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/mentor-desk.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/compra-viva.js', 'utf8') + '\n' + fs.readFileSync('app.js', 'utf8') + '\n;globalThis.__spec={render,routePage,lessonPage,academicLessonQuestions,glossaryMatches,mentorReply,sendMentorQuestion,mentorContainsSensitiveData,getMentorResponse:()=>latestMentorResponse,analyzeMentorScenario:(type,input)=>MentorAssistant.analyzeScenario(type,input),glossaryPage,mentorPage,renderActiveTool,personalizedPlan,loanTable,propertyTable,achievementsPanel,activityPanel,number,parseCOP,formatCOPExample,field,buyScenarioSuggestion,calcBuy,getState:()=>state,setHash:x=>location.hash=x,setTool:x=>activeTool=x,modules:MODULES,extras:LESSON_EXTRAS,createLearningBackup,validateLearningBackup,restoreLearningBackup};';
+  const source = fs.readFileSync('lecciones-ampliadas.js', 'utf8') + '\n' + fs.readFileSync('academic-review.js', 'utf8') + '\n' + fs.readFileSync('academic-practice.js', 'utf8') + '\n' + fs.readFileSync('olivo-first-look.js', 'utf8') + '\n' + fs.readFileSync('dashboard-atlas.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/recorrido.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/parqueadero.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/edificio.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/ruta-estudio.js', 'utf8') + '\n' + fs.readFileSync('features.js', 'utf8') + '\n' + fs.readFileSync('videos-modulos.js', 'utf8') + '\n' + fs.readFileSync('mentor-engine.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/herramientas-estudio.js', 'utf8') + '\n' + fs.readFileSync('public/interior/glosario.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/mentor-desk.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/compra-viva.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/creditos-lab.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/propiedades-lab.js', 'utf8') + '\n' + fs.readFileSync('public/inicio/inversion-lab.js', 'utf8') + '\n' + fs.readFileSync('app.js', 'utf8') + '\n;globalThis.__spec={render,routePage,lessonPage,academicLessonQuestions,glossaryMatches,mentorReply,sendMentorQuestion,mentorContainsSensitiveData,getMentorResponse:()=>latestMentorResponse,analyzeMentorScenario:(type,input)=>MentorAssistant.analyzeScenario(type,input),glossaryPage,mentorPage,renderActiveTool,personalizedPlan,loanTable,propertyTable,achievementsPanel,activityPanel,number,parseCOP,formatCOPExample,field,buyScenarioSuggestion,calcBuy,getState:()=>state,setHash:x=>location.hash=x,setTool:x=>activeTool=x,modules:MODULES,extras:LESSON_EXTRAS,createLearningBackup,validateLearningBackup,restoreLearningBackup};';
   vm.runInContext(source, context);
   const api = context.__spec;
   assert.match(el('#page-content').innerHTML, /TU SIGUIENTE PASO/);
@@ -164,6 +164,15 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   assert.match(studio3D,/data-buy3-render/);
   assert.match(studio3D,/data-buy3-turn="-1" disabled/);
 
+  const [creditA,creditB]=vm.runInContext('creditLabSeries()',context);
+  assert.ok(creditB.payment<creditA.payment);
+  assert.ok(creditB.total>creditA.total);
+  assert.equal(creditA.years[15].balance,0);
+  assert.equal(creditB.years[20].balance,0);
+  assert.ok(creditB.years[15].balance>0);
+  assert.match(vm.runInContext('creditLabMarkup()',context),/Año 5 de 20/);
+  assert.match(vm.runInContext('propertyLabMarkup()',context),/prop-lab/);
+  assert.match(vm.runInContext('investmentLabMarkup()',context),/inv-lab/);
   const routeMarkup = api.routePage();
   assert.match(routeMarkup, /Proyecto final/);
   assert.equal((routeMarkup.match(/data-route-phase=/g)||[]).length,3);

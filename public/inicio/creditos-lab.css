@@ -1,0 +1,39 @@
+.credit-lab{--credit-amber:#ecc599;--credit-azure:#99dfd4;--credit-text:#f7f0e6;--credit-muted:#b9cfdd;--credit-frame:#486b81;margin:0 0 24px;padding:clamp(12px,3vw,28px);border:1px solid var(--credit-frame);border-radius:14px;background:radial-gradient(ellipse at 26% 0%,#254854b8,transparent 62%),#102339;color:var(--credit-text);min-width:0}
+.credit-lab header{display:flex;align-items:end;justify-content:space-between;gap:9px;margin-bottom:10px}
+.credit-lab-kicker{font:700 .68rem/1.35 system-ui,sans-serif;letter-spacing:.15em;color:var(--credit-amber);margin:0}
+.credit-lab h2{color:var(--credit-text);font-weight:650;font-size:clamp(1.65rem,4.55vw,3.35rem);line-height:1;letter-spacing:-.062em;margin:5px 0}
+.credit-lab header p:not(.credit-lab-kicker),.credit-lab-note{color:var(--credit-muted);font-size:.82rem;line-height:1.4;margin:4px 0}
+.credit-lab-normal{font:inherit;font-size:.77rem;flex:none;max-width:38%;min-height:44px;background:none;color:var(--credit-azure);border:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.credit-lab-board{border:1px solid #527287;border-radius:9px;background:linear-gradient(165deg,#19394b,#102739 70%);padding:clamp(6px,1.7vw,13px)}
+.credit-lab-toolbar,.credit-lab-controls{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.credit-lab-modes{display:flex;flex-wrap:wrap;gap:4px}
+.credit-lab-board button{font:inherit;font-size:.75rem;line-height:1.1;text-align:left;min-height:44px;color:#eaf2f6;background:#18364b;border:1px solid #68899c;border-radius:5px;padding:5px 8px;cursor:pointer}
+.credit-lab-board button[aria-pressed="true"]{background:#28524e;border-color:#a0d6c6;color:#fff6e8}
+.credit-lab :where(button,input):focus-visible{outline:2px solid #ffd9ac;outline-offset:2px}
+.credit-lab-board svg{display:block;width:100%;height:auto;max-height:310px}
+.credit-lab-board svg text{font:600 13px system-ui,sans-serif;fill:#cce0e8}
+.credit-lab-line{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.credit-lab-line--a{stroke:var(--credit-azure)}
+.credit-lab-line--b{stroke:var(--credit-amber);stroke-dasharray:7 4}
+.credit-lab-mark{fill:#112b3d;stroke-width:2.4}
+.credit-lab-mark--a{stroke:var(--credit-azure)}.credit-lab-mark--b{stroke:var(--credit-amber)}
+.credit-lab-cursor{stroke:#edf4f2;stroke-opacity:.83;stroke-dasharray:3 4}
+.credit-lab-controls{font-size:.79rem;color:#c6dee8;padding:0 3px}
+.credit-lab-controls output{font-weight:750;color:var(--credit-amber)}
+.credit-lab-range{width:100%;margin:2px 0 0;min-height:36px;accent-color:#ebc394}
+.credit-lab-offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0}
+.credit-lab-offer{min-width:0;border:1px solid var(--credit-frame);border-radius:7px;background:#132d42;padding:clamp(7px,1.6vw,13px)}
+.credit-lab-offer--a{--offer-color:var(--credit-azure)}.credit-lab-offer--b{--offer-color:var(--credit-amber)}
+.credit-lab-offer-head{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.credit-lab-letter{font:700 .78rem/1.3 system-ui,sans-serif;min-width:23px;padding:2px 4px;text-align:center;color:var(--offer-color);border:1px solid currentColor;border-radius:3px}
+.credit-lab-offer-head>div{display:grid;gap:2px}
+.credit-lab-offer-head span:not(.credit-lab-letter),.credit-lab-offer small{font-size:.69rem;color:var(--credit-muted)}
+.credit-lab-offer-head strong{font-size:.88rem;color:var(--credit-text);line-height:1.1}
+.credit-lab-offer-head p{margin:0 0 0 auto;display:grid;justify-items:end;gap:2px}
+.credit-lab-offer dl{margin:5px 0}
+.credit-lab-offer dl div{display:flex;justify-content:space-between;align-items:baseline;gap:5px;border-top:1px solid #426378;padding:4px 0;line-height:1.15}
+.credit-lab-offer dt,.credit-lab-offer dd{font-size:.77rem;color:#d6e7ed;margin:0}
+.credit-lab-offer dd{color:var(--offer-color);font-variant-numeric:tabular-nums;white-space:nowrap}
+.credit-lab-total{margin:2px 0;font-size:.74rem;color:#c1d8e3}
+.credit-lab-total strong{color:var(--offer-color)}
+@media(max-width:545px){.credit-lab header{display:grid;gap:3px}.credit-lab-normal{text-align:left;max-width:100%;padding:0;justify-self:start}.credit-lab-offer-head p{margin:4px 0;justify-items:start;width:100%}.credit-lab-offer dl div{display:grid;gap:3px}.credit-lab-board svg text{font-size:15px}}
