@@ -223,7 +223,7 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
     assert.ok(api.renderActiveTool().includes('data-calculate'), `la herramienta ${tool} no expone una acción`);
   }
   api.getState().loans = [{id:1,name:'Oferta ejemplo',amount:100000000,years:10,rate:10,monthly:1320000}];
-  assert.match(api.loanTable(), /Total pagado/);
+  assert.match(api.loanTable(), /Capital \+ intereses estimados/);
   assert.match(api.loanTable(), /Interés aprox/);
   api.getState().properties = [{id:1,name:'Apartamento A',location:'Bogotá',features:'Balcón y parqueadero',price:300000000,area:60,admin:250000,type:'Usada'}];
   assert.match(api.propertyTable(), /Balcón y parqueadero/);
@@ -232,10 +232,10 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   api.getState().lessonHistory = [{id:1,at:'2026-11-11T12:00:00.000Z',correct:true}];
   assert.match(api.activityPanel(), /Evaluación aprobada/);
   assert.match(api.glossaryPage(), /Glosario inmobiliario/);
-  assert.match(api.mentorPage(), /IA opcional por consulta; no se activa automáticamente/i);
+  assert.match(api.mentorPage(), /Funciona sin llave y no envía el chat a Gemini/i);
   assert.match(api.mentorPage(), /id="mentor-ai-status"/);
   assert.match(api.mentorPage(), /id="mentor-ai-optin" type="checkbox" disabled/);
-  assert.match(api.mentorPage(), /mensajes previos pueden mencionar datos o preferencias/);
+  assert.match(api.mentorPage(), /No se adjuntan el historial, el perfil ni los datos del simulador/);
   api.getState().chat = [{role:'mentor',text:'Respuesta de prueba.',mode:'ia'}];
   assert.match(api.mentorPage(), /Respuesta de IA · sin fuentes web/);
   assert.match(api.mentorPage(), /id="mentor-web-search"/);
@@ -357,6 +357,7 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
       assert.doesNotMatch(api.lessonPage(id), /rentabilidad bruta/i);
     }
   }
+  context.window.MentorAuth={user:{id:"test-user"}, getAccessToken:async()=>"synthetic-token", queueSave(){}};
   let aiCalls = 0;
   context.fetch = async url => {
     if (url === '/api/mentor') { aiCalls++; return {ok:true,json:async()=>({text:'Respuesta con fuentes oficiales.',checkedAt:'2026-11-15T15:00:00+00:00',links:[{title:'Minvivienda',url:'https://minvivienda.gov.co/'}]})}; }
@@ -367,23 +368,24 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   await api.sendMentorQuestion('¿Qué debo verificar antes de comprar?', true);
   assert.equal(api.getState().chat.at(-1).mode, 'ia', 'la respuesta exitosa debe marcarse como IA');
   assert.equal(api.getState().chat.at(-1).checkedAt, '2026-11-15T15:00:00+00:00', 'la respuesta debe conservar la fecha de la consulta web');
-  assert.match(api.mentorPage(), /IA consultada:/, 'la interfaz debe mostrar la fecha de consulta junto con la respuesta de IA');
+  assert.match(api.mentorPage(), /Respuesta generada:/, 'la interfaz debe mostrar la fecha de consulta junto con la respuesta de IA');
   const callsAfterSuccess = aiCalls;
   await api.sendMentorQuestion('Mi cédula es 1234567890; ¿qué debo hacer?', true);
   assert.equal(aiCalls, callsAfterSuccess, 'una pregunta con identificador detectado no debe llegar al endpoint de IA');
-  assert.match(api.getState().chat.at(-1).text, /No envié esta consulta/);
+  assert.equal(api.getState().chat.at(-1).mode, 'ia', 'el borrador bloqueado no se coloca en el chat');
+  api.getState().chat.push({role:'user',text:'Mi cédula es 1234567890'});
   await api.sendMentorQuestion('¿Qué otro paso me recomiendas?', true);
-  assert.equal(aiCalls, callsAfterSuccess, 'el contexto sensible previo tampoco debe enviarse al endpoint de IA');
+  assert.equal(aiCalls, callsAfterSuccess+1, 'se admite una nueva pregunta no sensible sin adjuntar mensajes anteriores');
   api.getState().chat = [];
   let searchPayload;
   context.fetch = async (url, options) => {
-    if (url === '/api/mentor') { searchPayload=JSON.parse(options.body); return {ok:true,json:async()=>({text:'Fuentes recuperadas.',links:[{title:'Fuente',url:'https://example.org',official:false}]})}; }
+    if (url === '/api/mentor') { assert.equal(options.headers.Authorization,'Bearer synthetic-token'); searchPayload=JSON.parse(options.body); return {ok:true,json:async()=>({text:'Fuentes recuperadas.',links:[{title:'Fuente',url:'https://example.org',official:false}]})}; }
     return {ok:true,json:async()=>({aiConfigured:true})};
   };
-  api.getState().chat = [{role:'user',text:'¿Cuáles son los datos recientes?'},{role:'mentor',text:'Afirmación antigua sin verificar.',mode:'ia'}];
+  api.getState().chat = [{role:'user',text:'Mi cédula es 1234567890'},{role:'mentor',text:'Afirmación antigua sin verificar.',mode:'ia'}];
   await api.sendMentorQuestion('Compara las ciudades hoy.', true, true);
   assert.equal(searchPayload.webSearch, true);
-  assert.deepEqual(searchPayload.history.map(item=>item.role), ['user'], 'la búsqueda no debe tomar respuestas antiguas sin fuentes como contexto');
+  assert.deepEqual(searchPayload,{question:'Compara las ciudades hoy.',webSearch:true},'ni el historial ni datos de perfil salen con la consulta');
   assert.equal(api.getState().chat.at(-1).links[0].official, false);
   api.getState().chat = [];
   context.fetch = async url => {
@@ -452,5 +454,28 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   const excessiveNote = JSON.parse(JSON.stringify(backup));
   excessiveNote.caseNotes['1'] = 'x'.repeat(10001);
   assert.throws(() => api.validateLearningBackup(excessiveNote), /notas del respaldo/);
+
+  // El enlace directo de una lección no bloquea la navegación entre herramientas.
+  api.setHash('#herramientas/compra'); api.render();
+  assert.match(el('#page-content').innerHTML,/id="tool-tab-compra"[^>]+aria-selected="true"/);
+  vm.runInContext("rememberToolField({target:{id:'buy-price',value:'321.000.000'}});navigateTool('creditos')",context);
+  assert.equal(context.location.hash,'#herramientas/creditos');
+  api.render();
+  assert.match(el('#page-content').innerHTML,/Comparador de créditos en pesos/);
+  assert.match(el('#page-content').innerHTML,/excluyen seguros y cargos/);
+  api.setHash('#herramientas/compra'); api.render(); // Atrás en el historial
+  assert.equal(el('buy-price').value,'321.000.000');
+  vm.runInContext("navigateTool('inversion')",context);
+  api.render();
+  assert.match(el('#page-content').innerHTML,/#glosario\/vacancia/);
+  assert.equal(vm.runInContext("findGlossaryMatches('avaluo')[0][0]", context),'Avalúo');
+  assert.equal(vm.runInContext("findGlossaryMatches('meses vacíos')[0][0]", context),'Vacancia');
+  assert.match(vm.runInContext("globalSearchResults('ctl')",context), /#glosario\/certificado-de-tradicion-y-libertad/);
+  api.setHash('#glosario/vacancia'); api.render();
+  assert.match(el('#page-content').innerHTML,/>Vacancia<\/a>/);
+  assert.doesNotMatch(el('#page-content').innerHTML,/>Avalúo<\/a>/);
+  assert.match(el('#page-content').innerHTML,/Volver a todos los términos/);
+  assert.match(vm.runInContext("glossaryEntryResources('Avalúo')",context), /igac\.gov\.co/);
+  assert.match(vm.runInContext("glossaryEntryResources('UVR')",context), /banrep\.gov\.co/);
 });
 

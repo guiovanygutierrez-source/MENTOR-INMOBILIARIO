@@ -95,7 +95,19 @@
     }, 350);
   }
 
+  async function getAccessToken() {
+    try {
+      await ready;
+      const { data, error } = await client.auth.getSession();
+      if (error || !data?.session?.user || data.session.user.is_anonymous === true) return null;
+      const token = data.session.access_token;
+      return typeof token === 'string' && token.length > 0 ? token : null;
+    } catch {
+      return null;
+    }
+  }
+
   function onChange(callback) { onStateChange = callback; }
 
-  window.MentorAuth = { ready, get user() { return user; }, signIn, signUp, signOut, loadProgress, saveProgress, queueSave, onChange };
+  window.MentorAuth = { ready, get user() { return user; }, signIn, signUp, signOut, getAccessToken, loadProgress, saveProgress, queueSave, onChange };
 })();

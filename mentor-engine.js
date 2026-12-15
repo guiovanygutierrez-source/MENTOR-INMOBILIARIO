@@ -84,7 +84,7 @@ const MentorAssistant = (() => {
     const urgentPressure = urgencyCue && !deniesUrgency;
     const moneyBeforeChecks = has(topic, /(consign|pagar|transfer|girar|abonar|separar).{0,60}(antes|sin|todavia no|aun no)|(?:antes|sin).{0,60}(consign|pagar|transfer|girar|abonar|separar)/);
     const transactionalPayment = has(topic, /(?:me piden|me exigen|me solicitan|me dicen que|debo|deberia|tengo que|me toca).{0,45}(?:consign|transfer|girar|abonar|separar|apartar|reservar)|(?:consign|transfer|girar|abonar|separar|apartar|reservar).{0,45}(?:me piden|me exigen|me solicitan|me dicen|debo|deberia|me toca)/);
-    const guaranteedReturn = has(topic, /garantiz\w*.{0,30}(rentab|ganancia|valoriz|retorno)|(?:rentab|ganancia|valoriz|retorno).{0,30}garantiz\w*|sin riesgo/);
+    const guaranteedReturn = has(topic, /garantiz\w*.{0,30}(rentab|ganancia|valoriz|retorno|rendimiento)|(?:rentab|ganancia|valoriz|retorno|rendimiento).{0,30}garantiz\w*|sin riesgo/);
     const shortTermRental = has(topic, /renta corta|rentas cortas|turistic|airbnb|alquiler temporal|vacacion|alojamiento turist|(?:alquiler|arriendo|arrendar|rentar|renta).{0,30}(?:(?:[1-9]|1\d|2\d)\s*dias|fin de semana|por semana)|menos de 30 dias|inferior(?:es)? a 30 dias/);
     const allSavings = has(q, /todos mis ahorros|todo mi ahorro|quedarme sin|sin fondo|sin reserva|sin ahorros/);
     const asksForAgreement = has(q, /tengo razon|no crees|dime que si|cierto que|verdad que|me conviene|deberia hacerlo|debo hacerlo/);
@@ -92,6 +92,18 @@ const MentorAssistant = (() => {
     const fakeCertificate = has(topic, /certificado.{0,30}(falso|fraud|estafa)/);
     const lastMentorMessage = [...history].reverse().find(item => item.role === 'mentor');
     const pendingChallenge = lastMentorMessage?.challenge;
+
+    if (!urgentPressure && !credentialRequest && !transactionalPayment && !fakeCertificate && has(topic, /parqueader|garaje/) && has(topic, /certificad|folio|matricula|anuncio|incluy|vendedor/)) {
+      return response({
+        reading: 'No daría el parqueadero por incluido solo porque aparezca en el anuncio. Confirma qué se ofrece y cómo se documenta.',
+        facts: 'El certificado informa las inscripciones del folio consultado. Si los documentos no identifican el parqueadero o su alcance, siguen pendientes; el nombre que use el vendedor no lo aclara.',
+        steps: ['Pide la identificación escrita del parqueadero y el soporte que explique cómo se incluye. Contrástalos con el inmueble y el borrador de la operación antes de pagar.'],
+        missing: '¿Qué dice el anuncio y qué dice el documento? Describe la diferencia sin adjuntar folios ni datos personales.',
+        confidence: 'Puedo orientar la verificación; el alcance de los derechos lo debe revisar un profesional con los documentos.',
+        sources: MENTOR_SOURCE_MAP.legal,
+        actions: [{ href: '#leccion/7', label: 'Ver el módulo 7: documentos' }],
+      });
+    }
 
     if (urgentPressure || moneyBeforeChecks || transactionalPayment || credentialRequest || fakeCertificate) {
       return response({
@@ -275,7 +287,7 @@ const MentorAssistant = (() => {
         missing: 'Ciudad, si es nueva/usada, quién vende, qué documentos tienes y si ya firmaste o pagaste. No adjuntes escrituras ni datos personales aquí.',
         confidence: 'Alta en la lista general de debida diligencia; la interpretación de títulos y contratos requiere un profesional jurídico con los documentos completos.',
         sources: MENTOR_SOURCE_MAP.legal,
-        actions: [{ href: '#ruta', label: 'Ver módulos de compra y documentos' }],
+        actions: [{ href: '#leccion/7', label: 'Ver el módulo 7: documentos' }],
       });
     }
 
@@ -394,8 +406,11 @@ const MentorAssistant = (() => {
 
   function analyzeScenario(type, input) {
     const cop = value => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(value);
-    if (!input || Object.values(input).some(value => value === '' || value === null || !Number.isFinite(Number(value)))) {
-      throw new RangeError('Completa todos los campos del escenario con números válidos. Puedes usar cifras aproximadas.');
+    const optionalCosts = new Set(['emergencyReserve','monthlyHousingCosts']);
+    if (!input || Object.entries(input).some(([key,value]) =>
+      !(optionalCosts.has(key) && (value === '' || value == null)) &&
+      (value === '' || value == null || !Number.isFinite(Number(value))))) {
+      throw new RangeError('Completa los campos obligatorios con números válidos. Puedes usar cifras aproximadas.');
     }
 
     if (type === 'compra') {
@@ -404,26 +419,28 @@ const MentorAssistant = (() => {
         expenses: Number(input.expenses), downPayment: Number(input.downPayment),
         termYears: Number(input.termYears), annualRatePercent: Number(input.annualRatePercent),
         closingCostPercent: Number(input.closingCostPercent),
+        emergencyReserve: Number(input.emergencyReserve ?? 0), monthlyHousingCosts: Number(input.monthlyHousingCosts ?? 0),
       };
       if (data.price <= 0) throw new RangeError('El precio debe ser mayor que cero para revisar una compra.');
       if (data.income <= 0) throw new RangeError('Los ingresos mensuales deben ser mayores que cero para estimar el saldo disponible.');
       if (!Number.isInteger(data.termYears) || data.termYears < 1 || data.termYears > 40) throw new RangeError('Usa un plazo de entre 1 y 40 años completos para este escenario.');
-      if ([data.price, data.savings, data.income, data.expenses, data.downPayment].some(value => value > 1e15)) throw new RangeError('Revisa las cifras en pesos: alguna supera el límite de captura del simulador.');
+      if ([data.price, data.savings, data.income, data.expenses, data.downPayment, data.emergencyReserve, data.monthlyHousingCosts].some(value => value > 1e15)) throw new RangeError('Revisa las cifras en pesos: alguna supera el límite de captura del simulador.');
       if (data.annualRatePercent > 1000 || data.closingCostPercent > 100) throw new RangeError('Revisa la tasa EA y el porcentaje de costos; parecen fuera de rango.');
       const result = MentorCore.homePurchaseScenario(data);
-      const remaining = data.income - data.expenses - result.installment;
-      const reading = result.savingsGap > 0
-        ? `No consideraría este plan listo para cerrar: bajo tus supuestos faltan ${cop(result.savingsGap)} para cuota inicial y costos estimados. Además, la cuota dejaría ${cop(remaining)} al mes después de los gastos y deudas que anotaste, antes de costos que el simulador no incluye.`
-        : remaining < 0
-          ? `No seguiría con esta cuota como está modelada: supera en ${cop(Math.abs(remaining))} el dinero que te queda después de los otros gastos y deudas declarados. El déficit real podría ser mayor porque faltan costos de vivienda.`
-          : remaining === 0
-            ? 'La suma cuadra solo al límite: la cuota consumiría todo el dinero disponible que queda tras los gastos que declaraste. Sin reserva mensual, este escenario me parece demasiado frágil.'
-            : `La aritmética del escenario deja ${cop(remaining)} al mes y cubre la cuota inicial más los costos que estimaste. Eso no demuestra que sea una compra cómoda ni que un banco la apruebe: falta verificar gastos omitidos y mantener una reserva.`;
+      const remaining = result.monthlyBalance;
+      const closingReading = result.savingsGap > 0
+        ? `Faltan ${cop(result.savingsGap)} para cubrir la inicial, los costos de cierre estimados y conservar el fondo de emergencia indicado.`
+        : 'Los ahorros cubren la inicial, el cierre estimado y el fondo de emergencia indicado.';
+      const monthlyReading = remaining < 0
+        ? `Además, hay un déficit de ${cop(Math.abs(remaining))} al mes después de la cuota y los costos ingresados.`
+        : remaining === 0
+          ? 'El saldo mensual queda en cero: no hay margen para imprevistos.'
+          : `El saldo mensual estimado es de ${cop(remaining)} con los costos ingresados.`;
       return response({
-        reading,
-        facts: `Precio: ${cop(data.price)}. Ahorros disponibles: ${cop(data.savings)}. Cuota inicial: ${cop(data.downPayment)}. Ingreso neto mensual: ${cop(data.income)}; gastos y deudas actuales: ${cop(data.expenses)}. Supuestos del préstamo: tasa EA ${data.annualRatePercent}% y plazo ${data.termYears} años. Capital estimado a financiar: ${cop(result.principal)}. Cuota mensual estimada: ${cop(result.installment)}. Costos iniciales según el porcentaje supuesto: ${cop(result.closingCosts)}. Brecha de ahorro calculada: ${cop(result.savingsGap)}. Saldo mensual tras los gastos ingresados y la cuota: ${cop(remaining)}. La fórmula supone un préstamo en pesos, tasa efectiva anual constante y no incluye seguros.`,
-        steps: ['Reemplaza la tasa y cuota por una oferta escrita; confirma moneda, seguros, sistema de amortización y cargos con la entidad.', 'Cotiza los costos de cierre reales: el porcentaje que ingresaste es un supuesto, no una tarifa oficial.', 'Añade administración, impuestos, servicios, mantenimiento, mudanza y reserva; vuelve a calcular con meses de ingreso reducido o gasto inesperado.', 'Si la brecha de ahorro o el saldo mensual no te convence, baja el precio, aumenta recursos sin agotar la reserva o espera. No fuerces la compra por presión comercial.'],
-        missing: 'Seguros, costos de cierre cotizados, gastos de sostenimiento, estabilidad de ingresos, reserva que quedaría y aprobación formal del crédito.',
+        reading: `${closingReading} ${monthlyReading} Son dos comprobaciones distintas, no una aprobación de crédito.`,
+        facts: `Precio: ${cop(data.price)}; ahorros: ${cop(data.savings)}; inicial: ${cop(data.downPayment)}; costos de cierre estimados: ${cop(result.closingCosts)}. Ahorros después del cierre: ${cop(result.cashAfterClosing)}; fondo de emergencia objetivo: ${cop(data.emergencyReserve)}. Ingresos netos al mes: ${cop(data.income)}; otros gastos y deudas: ${cop(data.expenses)}; costos mensuales de la nueva vivienda: ${cop(data.monthlyHousingCosts)}. Cuota estimada: ${cop(result.installment)} a ${data.termYears} años y ${data.annualRatePercent}% EA. La cuota modelada supone pesos y tasa EA constante; no incluye seguros salvo los que registres aparte como costos de vivienda.`,
+        steps: [result.savingsGap>0?'Primero resuelve el faltante para el cierre sin sacrificar la reserva.':'Primero cotiza los costos de cierre para comprobar que no consumirían la reserva.', remaining<=0?'Vuelve a calcular con menor cuota, menor precio o mayor margen antes de avanzar.':'Prueba un mes de menor ingreso y uno de gasto extraordinario.', 'Compara con una oferta escrita del banco; registra seguros, cargos y otros gastos una sola vez.'],
+        missing: 'Costo de cierre cotizado, oferta escrita, gastos omitidos y estabilidad de ingresos. Si dejaste la reserva o los costos de vivienda en blanco, el cálculo los trata como cero.',
         confidence: 'Alta únicamente en la aritmética con estos valores y supuestos; no es una aprobación, avalúo ni recomendación financiera personalizada. La cuota real puede diferir.',
         sources: MENTOR_SOURCE_MAP.credit,
         actions: [{ href: '#herramientas/compra', label: 'Abrir el simulador de compra' }, { href: '#herramientas/creditos', label: 'Comparar créditos' }],

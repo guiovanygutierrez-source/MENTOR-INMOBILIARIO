@@ -246,19 +246,19 @@ function exportLearningData() {
 }
 
 function globalSearchResults(query) {
-  const q = query.trim().toLocaleLowerCase('es');
+  const q = normalizedSearch(query);
   if (!q) return '';
   const matches = [];
-  for (const module of MODULES) if (`${module.title} ${module.description} ${module.lesson.title}`.toLocaleLowerCase('es').includes(q)) matches.push({ href: `#leccion/${module.id}`, type: `Módulo ${module.id}`, title: module.title });
-  for (const term of TERMS) if (`${term[0]} ${term[1]} ${term[2]}`.toLocaleLowerCase('es').includes(q)) matches.push({ href: '#glosario', type: term[1], title: term[0] });
-  for (const [href, title, words] of [['#herramientas','Simuladores','simulador crédito compra inversión arriendo'],['#diagnostico','Diagnóstico','nivel empezar recomendación']]) if (`${title} ${words}`.toLocaleLowerCase('es').includes(q)) matches.push({ href, type: 'Recurso', title });
+  for (const module of MODULES) if (normalizedSearch(`${module.title} ${module.description} ${module.lesson.title}`).includes(q)) matches.push({ href: `#leccion/${module.id}`, type: `Módulo ${module.id}`, title: module.title });
+  for (const term of findGlossaryMatches(q)) matches.push({ href: glossaryHref(term[0]), type: term[1], title: term[0] });
+  for (const [href, title, words] of [['#herramientas','Simuladores','simulador crédito compra inversión arriendo'],['#diagnostico','Diagnóstico','nivel empezar recomendación']]) if (normalizedSearch(`${title} ${words}`).includes(q)) matches.push({ href, type: 'Recurso', title });
   return `<div class="search-results" role="listbox">${matches.slice(0, 7).map(item => `<a role="option" href="${item.href}"><span>${esc(item.type)}</span><strong>${esc(item.title)}</strong><b>→</b></a>`).join('') || '<p>No encontré coincidencias. Prueba con “crédito”, “VIS” o “presupuesto”.</p>'}</div>`;
 }
 
 function toolQuickGuide(tool) {
   const guides = {
     compra: ['Ingresa tus cifras mensuales netas y gastos reales.', 'Ajusta cuota inicial, plazo y tasa según una oferta concreta.', 'Compara el escenario con tus costos de cierre y reserva.'],
-    creditos: ['Registra ofertas escritas con la misma modalidad y plazo.', 'Incluye tasa, seguro y sistema de amortización cuando los conozcas.', 'Compara el total estimado y confirma todo con cada entidad.'],
+    creditos: ['Usa escenarios de cuota fija en pesos con monto, plazo y tasa EA.', 'Para cotejar dos tasas, mantén el mismo monto y plazo.', 'El total es capital más intereses. Solicita a la entidad una proyección con seguros, cargos y amortización.'],
     propiedades: ['Agrega al menos dos inmuebles del mismo tipo de área.', 'Anota ubicación, administración y diferencias verificables.', 'Usa precio por m² como referencia, no como avalúo.'],
     inversion: ['Estima un canon mensual sustentado en comparables.', 'Incluye vacancia y costos operativos con prudencia.', 'Revisa flujo antes y después de deuda; no es rentabilidad garantizada.'],
   };

@@ -1499,3 +1499,15 @@ body::before { content:""; position:fixed; inset:0; z-index:0; pointer-events:no
 .olivo-evidence-mark[aria-pressed="true"] { border-color:#8ceef3; background:#203b54; color:#e5f4ff; }
 .olivo-contrast-result:not(:empty) { margin:0 0 12px; padding:7px 11px; border-left:2px solid #58e0eb; background:#142238; color:#e5f4ff; }
 .olivo-contrast-result p { margin:0; }
+
+/* Mi mentor: local first, with an explicit outbound review. */
+.mentor-starts { padding:.85rem 1rem; color:#c5dae9; }
+.mentor-starts > div { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.5rem; }
+.mentor-starts .suggestion-button { width:auto; margin:0; flex:1 1 10rem; text-align:left; }
+.mentor-advanced { width:100%; min-width:0; color:#c5dae9; }
+.mentor-advanced summary,.mentor-side details > summary { color:#8eeef2; cursor:pointer; }
+.mentor-advanced p { margin:.6rem 0; font-size:.9rem; }
+.mentor-advanced a { color:#8eeef2; }
+.mentor-advanced pre { white-space:pre-wrap; overflow-wrap:anywhere; border:1px solid #34506a; background:#0e1a2a; color:#e4f4ff; padding:.75rem; border-radius:.5rem; }
+#mentor-outbound-review[hidden], #mentor-key-setup[hidden] { display:none; }
+#mentor-outbound-status { min-height:1em; }
