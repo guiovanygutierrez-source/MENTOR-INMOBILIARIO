@@ -4,7 +4,7 @@ function learningWalk({goal,nextId,nextTitle,finished,comparable}) {
  return `<section class="learning-walk" aria-labelledby="walk-title">
   <header class="walk-intro">
    <div><p class="walk-kicker">MENTOR INMOBILIARIO / MI APRENDIZAJE</p><h1 id="walk-title">Entra con ojo<br class="walk-title-break"> de comprador.</h1><p class="walk-goal">${goal}.</p></div>
-   <div class="walk-next"><small>${finished?'RUTA COMPLETADA':'TU SIGUIENTE PASO'} · MÓDULO ${String(nextId).padStart(2,'0')}</small><strong>${nextTitle}</strong><a class="button button-primary" href="#leccion/${nextId}">${finished?'Revisar el módulo final':'Continuar mi ruta'} <span aria-hidden="true">→</span></a></div>
+   <div class="walk-next"><small>${finished?'RUTA COMPLETADA':'TU SIGUIENTE PASO'}</small><a class="button button-primary walk-module-cta" href="#leccion/${nextId}"><span>Módulo ${nextId}: ${nextTitle}</span><span aria-hidden="true">→</span></a></div>
   </header>
   <div class="walk-track">
    <figure class="walk-camera">

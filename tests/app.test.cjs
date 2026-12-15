@@ -118,7 +118,12 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   assert.match(home, /Al terminar podrás/);
   assert.match(home, /<details class="notebook-brief dashboard-dossier-extras"[^>]*>[\s\S]*?<li>/);
   assert.match(home, /walk-camera/);
-  assert.match(home, /Continuar mi ruta/);
+  assert.match(home, /class="button button-primary walk-module-cta" href="#leccion\/1"><span>Módulo 1:/);
+  assert.doesNotMatch(home, /Continuar mi ruta/);
+  for (const [nextId,nextTitle,finished] of [[3,'Finanzas para comprar vivienda',false],[10,'Proyecto final',true]]) {
+    const markup=vm.runInContext('learningWalk('+JSON.stringify({goal:'Aprender',nextId,nextTitle,finished,comparable:true})+')',context);
+    assert.ok(markup.includes('href="#leccion/'+nextId+'"><span>Módulo '+nextId+': '+nextTitle+'</span>'));
+  }
   assert.match(home, /Explora tu expediente/);
   assert.equal((home.match(/data-building-floor=/g)||[]).length,3);
   assert.match(home, /0 de 10 módulos completados/);
