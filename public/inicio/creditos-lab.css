@@ -44,3 +44,9 @@
 .credit-lab-offer-head div strong{overflow-wrap:anywhere}
 .credit-lab-picks select:focus-visible,[data-credit-back]:focus-visible{outline:2px solid #ffd9ac;outline-offset:2px}
 @media(max-width:440px){.credit-lab-picks{grid-template-columns:1fr}}
+
+/* Keep the existing remove action reachable even when the table scrolls sideways. */
+#loans-table .table-wrap{max-width:100%;overflow-x:auto}
+#loans-table .data-table :is(th,td):last-child{position:sticky;right:0;z-index:1;background:#152a40;min-width:50px;box-shadow:-1px 0 #445d73}
+#loans-table .table-remove{min-width:44px;min-height:44px;color:#ffd6b4;font-size:1.05rem;cursor:pointer}
+#loans-table .table-remove:focus-visible{outline:2px solid #ffdaa9;outline-offset:-3px}
