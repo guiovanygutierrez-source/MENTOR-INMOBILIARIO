@@ -79,15 +79,53 @@ function academicCaseLink(id){
  const title=id===10?'Recupera las evidencias de tu visita':id===7?'Continúa el caso de práctica con documentos':id===8?'Evalúa el apartamento de práctica desde la rama de inversión':'Usa la visita como punto de partida';
  return `<aside class="case-lesson-link"><strong>${title}</strong><p>La visita guiada del módulo 6 guarda tres verificaciones del apartamento de práctica en este navegador.</p><a class="source-link" href="${ready?'#leccion/6':'#ruta'}">${ready?'Volver al módulo 6':'Ver el módulo 6 en la ruta'} →</a>${[8,9,10].includes(id)&&isUnlocked(7)?' · <a class="source-link" href="#leccion/7">Repasar documentos en el módulo 7 →</a>':''}</aside>`;
 }
+function dashboardFieldNotes(){
+ const practice=previsitRead();
+ const listing=practice.listing?PREVISIT_LISTINGS[practice.listing]:null;
+ const estimate=listing&&practice.reviewed?previsitBudget(listing,practice.month):null;
+ const check=PREVISIT_GOALS[practice.goal];
+ const routeEvidence=academicOlivoHandoff();
+ const priority=routeEvidence.visit.length===3?'Contrastar la visita con los documentos':check?check[0]:'Verificar área y estado';
+ const details=routeEvidence.visit.length===3?'Ya registraste las tres observaciones de la visita.':check?check[1]:'Lo publicado es un punto de partida: pide el plano y revisa el estado.';
+ return `<section class="dossier-field-notes" aria-labelledby="dossier-notes-title">
+   <div class="dossier-section-head"><div><p class="dossier-kicker">CASO FICTICIO</p><h2 id="dossier-notes-title">Decisiones de práctica</h2></div><p>Se guardan en este navegador.</p></div>
+   <dl class="dossier-ledger">
+     <div><dt><span aria-hidden="true">01</span> Anuncio elegido</dt><dd><strong>${listing?esc(listing.label):'Sin elegir'}</strong><small>${listing?`${previsitMoney(listing.price)} COP de precio pedido · ${listing.area} m² privados`:'Compara anuncios en el módulo 2.'}</small></dd></div>
+     <div><dt><span aria-hidden="true">02</span> Presupuesto</dt><dd><strong>${estimate?`${previsitMoney(estimate.savingsGap)} de faltante al cierre`:'Sin lectura guardada'}</strong><small>${estimate?`${previsitMoney(estimate.monthlyBalance)} de margen en el mes ${practice.month==='adverso'?'difícil':'base'}`:'Guarda el escenario que revises en el módulo 3.'}</small></dd></div>
+     <div><dt><span aria-hidden="true">03</span> Qué comprobar</dt><dd><strong>${esc(priority)}</strong><small>${esc(details)}</small></dd></div>
+   </dl>
+ </section>`;
+}
 function dashboard(){
- const next=nextModule();const profile=state.profile||{};const goal=profile.objective==='invertir'?'analizar una inversión':profile.objective==='vivir'?'comprar tu hogar':'tomar decisiones inmobiliarias';const completed=completedCount();
+ const next=nextModule(), completed=completedCount(), finished=completed>=MODULES.length;
+ const profile=state.profile||{};
+ const goal=profile.objective==='invertir'?'Analizar una inversión inmobiliaria':profile.objective==='vivir'?'Prepararte para comprar tu hogar':'Aprender a decidir antes de comprar';
  const ask=esc(`Ayúdame a entender de forma práctica el siguiente paso: ${next.title}.`);
- return `<div class="field-notebook"><div class="folio-heading"><p>MENTOR INMOBILIARIO COLOMBIA / MI APRENDIZAJE</p>${pageHeading('','Expediente de compra',`Tu meta: ${goal}.`,`<a class="button button-outline dashboard-adjust" href="#diagnostico">Ajustar mi ruta</a>`)}</div>
- <section class="studio-hero"><div class="studio-hero-copy"><p class="notebook-overline"><span>FOLIO ${String(next.id).padStart(2,"0")} / ${MODULES.length}</span><span>RUTA DE APRENDIZAJE</span></p><span class="studio-label">${completed>=MODULES.length?'RUTA COMPLETADA':'TU SIGUIENTE PASO'}</span><h2>${esc(next.title)}</h2><p>${esc(next.description)}</p><div class="studio-meta"><span>${esc(next.duration)}</span></div><div class="studio-actions"><a class="button button-primary" href="#leccion/${next.id}">${completed>=MODULES.length?'Repasar lección':completed?'Continuar aprendiendo':'Empezar a aprender'} <span aria-hidden="true">→</span></a><button class="button button-light" type="button" data-ask-mentor="${ask}">Pregúntale a Mentor <span aria-hidden="true">↗</span></button></div></div>${dashboardPlan()}</section>
- <details class="notebook-brief"><summary>Al terminar podrás <span aria-hidden="true">+</span></summary><ul>${(LESSON_EXTRAS[next.id]?.outcomes||[]).map(outcome=>`<li>${esc(outcome)}</li>`).join('')}</ul></details>
- ${academicCaseLink(6)}
- <section class="dashboard-progress"><div class="section-head"><h2>Tu avance, paso a paso</h2><a href="#ruta" class="text-link">Ver los 10 módulos →</a></div><div class="progress-line-panel"><div><strong>${completed?`Has completado ${completed} ${completed===1?'módulo':'módulos'}`:'Tu recorrido empieza aquí'}</strong><p>Cada evaluación aprobada abre el siguiente paso. Puedes volver a lo que ya aprendiste.</p></div><div class="progress-track" role="progressbar" aria-label="Progreso de aprendizaje" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progressPct()}"><div class="progress-fill" style="width:${progressPct()}%"></div></div><span>${progressPct()}%</span></div></section>
- ${olivoLearningStatus()}${learningPathPreview()}${savedLessonsPanel()}${achievementsPanel()}${activityPanel()}<p class="learning-note">Combina lecciones breves, videos, diagramas y decisiones prácticas. Usa <a href="#mentor">Mentor</a> cuando quieras aclarar una duda.</p>${sourceFooter()}</div>`
+ return `<div class="field-notebook dashboard-dossier">
+  <section class="dossier-cover" aria-labelledby="dossier-title">
+   <div class="dossier-cover-copy">
+    <p class="dossier-kicker"><span class="dossier-kicker-rule"></span> MENTOR INMOBILIARIO / MI APRENDIZAJE</p>
+    <h1 id="dossier-title">Expediente de compra</h1>
+    <p class="dossier-goal">${esc(goal)}. De la primera comparación a la visita y los documentos.</p>
+    <div class="dossier-next">
+     <p class="dossier-kicker">${finished?'RUTA COMPLETADA':'TU SIGUIENTE PASO'} <span>·</span> MÓDULO ${String(next.id).padStart(2,'0')}</p>
+     <p class="dossier-next-title">${esc(next.title)}</p>
+     <a class="button button-primary dossier-continue" href="#leccion/${next.id}">${finished?'Revisar el módulo final':'Continuar mi ruta'} <span aria-hidden="true">→</span></a>
+    </div>
+   </div>
+   <figure class="dossier-cover-figure">
+    <img src="/inicio/sala-expediente.webp" srcset="/inicio/sala-expediente-movil.webp 720w, /inicio/sala-expediente.webp 1200w" sizes="(max-width: 700px) 96vw, (max-width: 1020px) 75vw, 49vw" width="1200" height="800" fetchpriority="high" decoding="async" alt="Sala del apartamento ficticio con luz natural y un paso abierto hacia el comedor.">
+    <figcaption><span>01 / SALA</span><span>Apartamento de práctica · Imagen ilustrativa</span></figcaption>
+   </figure>
+  </section>
+  ${dashboardFieldNotes()}
+  <section class="dashboard-progress"><div class="section-head"><h2>Tu avance</h2><a href="#ruta" class="text-link">Ver los 10 módulos →</a></div><div class="progress-line-panel"><div><strong>${completed} de ${MODULES.length} módulos completados</strong><p>${finished?'Puedes repasar cualquier módulo y consultar tu expediente.':'Cada evaluación aprobada abre el siguiente paso.'}</p></div><div class="progress-track" role="progressbar" aria-label="Progreso de aprendizaje" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progressPct()}"><div class="progress-fill" style="width:${progressPct()}%"></div></div><span>${progressPct()}%</span></div></section>
+  ${olivoLearningStatus()}${learningPathPreview()}${savedLessonsPanel()}${achievementsPanel()}${activityPanel()}
+  <details class="notebook-brief dashboard-dossier-extras"><summary>Plano y recursos de estudio <span aria-hidden="true">+</span></summary>
+   ${dashboardPlan()}${academicCaseLink(6)}
+   <p><strong>Al terminar podrás:</strong></p><ul>${(LESSON_EXTRAS[next.id]?.outcomes||[]).map(outcome=>`<li>${esc(outcome)}</li>`).join('')}</ul>
+   <div class="dossier-extra-actions"><a class="source-link" href="#diagnostico">Ajustar mi ruta</a><button class="text-link" type="button" data-ask-mentor="${ask}">Pregúntale a Mentor <span aria-hidden="true">↗</span></button></div>
+  </details>${sourceFooter()}</div>`
 }
 function personalizedPlan(){
  const profile=state.profile||{};

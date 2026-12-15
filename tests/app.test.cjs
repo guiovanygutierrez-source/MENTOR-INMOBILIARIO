@@ -116,9 +116,13 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   const home = el('#page-content').innerHTML;
   assert.match(home, /Expediente de compra/);
   assert.match(home, /Al terminar podrás/);
-  assert.match(home, /<details class="notebook-brief"[^>]*>[\s\S]*?<li>/);
-  assert.ok(home.indexOf('studio-actions') < home.indexOf('studio-plan'), 'el siguiente paso va antes del plano');
-  assert.ok(home.indexOf('studio-plan') < home.indexOf('dashboard-progress'), 'el plano es parte del expediente principal');
+  assert.match(home, /<details class="notebook-brief dashboard-dossier-extras"[^>]*>[\s\S]*?<li>/);
+  assert.match(home, /dossier-cover-figure/);
+  assert.match(home, /Continuar mi ruta/);
+  assert.match(home, /Sin lectura guardada/);
+  assert.ok(home.indexOf('dossier-continue') < home.indexOf('dossier-field-notes'), 'el siguiente paso va antes de las decisiones');
+  assert.ok(home.indexOf('dossier-field-notes') < home.indexOf('dashboard-progress'), 'las decisiones van antes del avance');
+  assert.ok(home.indexOf('dashboard-progress') < home.indexOf('studio-plan'), 'el plano sigue disponible como recurso secundario');
   assert.match(home, /class="plan-step"/);
   assert.doesNotMatch(home, /data-apartment-tour-host/);
   assert.match(home, /Ver el módulo 6 en la ruta/);
