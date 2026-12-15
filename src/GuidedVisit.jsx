@@ -1,4 +1,4 @@
-import React, {useId, useState} from 'react';
+import React, {useId, useLayoutEffect, useRef, useState} from 'react';
 import {olivoKey, readOlivoProgress, VISIT_IDS} from './olivo-progress.js';
 
 const CASE = [
@@ -22,7 +22,11 @@ const CASE = [
    ], correct:0, record:['La imagen no permite distinguir la reparación.','El vendedor afirma que se hizo un trabajo; falta corroborarlo.','Pedir fecha, motivo y alcance, y revisar la zona; valorar apoyo técnico si persiste la duda.']},
 ];
 
-export default function GuidedVisit({active,onSelect}){
+function EvidenceRecord({record}){
+  return <dl><dt>Observé</dt><dd>{record[0]}</dd><dt>Supongo o me informaron</dt><dd>{record[1]}</dd><dt>Falta verificar</dt><dd>{record[2]}</dd></dl>;
+}
+
+export default function GuidedVisit({active,onSelect,nextModuleAvailable=false}){
   const key=olivoKey('visit');
   const [done,setDone]=useState(()=>readOlivoProgress(key,VISIT_IDS));
   const [responses,setResponses]=useState({});
@@ -30,6 +34,17 @@ export default function GuidedVisit({active,onSelect}){
   const formId=useId();
   const item=CASE[active];
   const response=responses[item.id];
+  const legendRef=useRef(null);
+  const focusNext=useRef(false);
+  useLayoutEffect(()=>{
+    if(!focusNext.current)return;
+    focusNext.current=false;
+    legendRef.current?.focus();
+  },[active]);
+  function advance(){
+    focusNext.current=true;
+    onSelect(active+1);
+  }
   function save(next){
     try{localStorage.setItem(key,JSON.stringify(next));setSaved(true);}
     catch{setSaved(false);}
@@ -44,28 +59,34 @@ export default function GuidedVisit({active,onSelect}){
     if(value===item.correct && !done.includes(item.id)) save([...done,item.id]);
   }
   return <div className="guided-visit-work">
-    <p className="guided-visit-progress" aria-live="polite">{done.length} de 3 verificaciones guardadas</p>
+    <p className="guided-visit-progress" aria-live="polite">{done.length} de 3 verificaciones {saved?'guardadas':'completadas en esta sesión'}</p>
     <form className="guided-visit-question" key={item.id} onSubmit={answer}>
       <fieldset>
-        <legend><span>{String(active+1).padStart(2,'0')} / 03</span> {item.title}</legend>
+        <legend ref={legendRef} tabIndex={-1}><span>{String(active+1).padStart(2,'0')} / 03</span> {item.title}</legend>
         <p>{item.prompt}</p>
         {item.options.map(([label],i)=><label key={label}><input type="radio" name="visit-choice" value={i} required defaultChecked={response===i} aria-describedby={formId}/><span>{label}</span></label>)}
       </fieldset>
       <button type="submit" className="button guided-visit-check">Comprobar decisión</button>
       <div id={formId} className="guided-visit-feedback" aria-live="polite">
-        {response!==undefined&&<p><strong>{response===item.correct?'Verificación guardada. ':'Piénsalo otra vez. '}</strong>{item.options[response][1]}</p>}
+        {response!==undefined&&<p><strong>{response===item.correct?(saved?'Verificación guardada. ':'Verificación en esta sesión. '):'Piénsalo otra vez. '}</strong>{item.options[response][1]}</p>}
       </div>
-      {done.includes(item.id)&&active<2&&<button type="button" className="button button-outline" onClick={()=>onSelect(active+1)}>Siguiente parada →</button>}
+      {done.includes(item.id)&&(response===undefined||response===item.correct)&&<section className="guided-visit-entries guided-visit-saved-evidence" aria-label="Evidencia de esta parada">
+        <h4>{saved?'Lo que guardaste en esta parada':'Lo que registraste para esta sesión'}</h4><EvidenceRecord record={item.record}/>
+      </section>}
+      {done.includes(item.id)&&active<2&&<button type="button" className="button button-outline" onClick={advance}>Siguiente parada →</button>}
     </form>
     <details className="guided-visit-record">
       <summary>Verificaciones de la visita <span>{done.length}/3</span></summary>
       {!done.length?<p>Al comprobar una decisión, aparecerá aquí la evidencia que debes llevar al expediente.</p>:
         <div className="guided-visit-entries">{CASE.filter(entry=>done.includes(entry.id)).map(entry=><section key={entry.id} aria-label={entry.title}>
-          <h4>{entry.title}</h4><dl><dt>Observé</dt><dd>{entry.record[0]}</dd><dt>Supongo o me informaron</dt><dd>{entry.record[1]}</dd><dt>Falta verificar</dt><dd>{entry.record[2]}</dd></dl>
+          <h4>{entry.title}</h4><EvidenceRecord record={entry.record}/>
         </section>)}</div>}
       <p>{saved?'Se guarda en este navegador, no en tu cuenta.':'No se pudo guardar en este navegador; puedes seguir practicando en esta sesión.'}</p>
     </details>
     {done.length===3&&<div className="guided-visit-completion"><strong>Ficha lista para la siguiente decisión.</strong><p>Antes de negociar, identifica cuál de las tres verificaciones mantendrías pendiente y por qué. Aún puedes repasar el caso; esta práctica no cambia la nota del módulo.</p>
+      {nextModuleAvailable
+        ? <a className="button button-outline olivo-next-link" href="#leccion/7">Continuar al módulo 7: revisión documental →</a>
+        : <><p>Aprueba la evaluación del módulo 6 para abrir la revisión documental del módulo 7.</p><a className="button button-outline olivo-next-link" href="#lesson-quiz" data-scroll-academic>Ir a la evaluación del módulo 6 →</a></>}
       <details><summary>Aplica el criterio a otro apartamento</summary><p>Ves un balcón sin medir y un marco de ventana distinto. El anuncio dice «80 m² + balcón» y el asesor atribuye el cambio de ventana a filtraciones. ¿Qué observaste, qué te informaron y qué comprobarías antes de separar?</p><p>Contrasta tu respuesta: identifica los dos hechos que viste, pide el plano y la base de área, solicita respaldo y alcance del arreglo, y explica qué compromiso dejarías pendiente.</p></details>
     </div>}
   </div>;

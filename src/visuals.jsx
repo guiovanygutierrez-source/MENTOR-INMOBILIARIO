@@ -417,7 +417,7 @@ function installApartmentTour() {
       if (active !== instance || !host.isConnected) return;
       host.replaceChildren();
       instance.root = createRoot(host);
-      instance.root.render(<Lab />);
+      instance.root.render(documents ? <Lab /> : <Lab nextModuleAvailable={host.dataset.nextModuleAvailable === 'true'} />);
       host.focus({ preventScroll: true });
     } catch {
       if (active !== instance || !host.isConnected) return;

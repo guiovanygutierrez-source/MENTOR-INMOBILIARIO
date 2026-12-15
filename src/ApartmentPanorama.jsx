@@ -10,7 +10,7 @@ const STOPS = [
 const clamp = (value,min,max)=>Math.min(max,Math.max(min,value));
 const limit = node=>Math.max(0,node.scrollWidth-node.clientWidth);
 
-export default function ApartmentPanorama(){
+export default function ApartmentPanorama({nextModuleAvailable=false}){
   const [active,setActive]=useState(0);
   const [failed,setFailed]=useState(false);
   const viewport=useRef(null), gesture=useRef(null), position=useRef(STOPS[0].focus);
@@ -81,6 +81,6 @@ export default function ApartmentPanorama(){
     </div>
     <p className="apartment-tour-note" id={notesId}>{failed?'La guía de visita sigue disponible.':'Arrastra hacia los lados, usa las flechas o toca un punto numerado.'} Interior ficticio generado; no es una propiedad en venta.</p>
     <div className="apartment-tour-actions" role="group" aria-label="Paradas de la visita">{STOPS.map(({label},i)=><button key={label} className="button button-outline button-small" type="button" aria-controls={detailsId} aria-pressed={active===i} data-apartment-stop={i+1} onClick={()=>choose(i)}>{String(i+1).padStart(2,'0')} · {label}</button>)}</div>
-    <div id={detailsId}><GuidedVisit active={active} onSelect={choose}/></div>
+    <div id={detailsId}><GuidedVisit active={active} onSelect={choose} nextModuleAvailable={nextModuleAvailable}/></div>
   </div>;
 }

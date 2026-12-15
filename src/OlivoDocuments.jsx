@@ -1,6 +1,11 @@
 import React,{useId,useState} from 'react';
 import {olivoKey,readOlivoProgress,VISIT_IDS,DOCUMENT_IDS} from './olivo-progress.js';
 
+const CONTRASTS = {
+  identidad:'La torre coincide, pero la ficha de visita identifica la unidad 402 y el extracto corresponde a la 204.',
+  metraje:'El anuncio dice 78 m² sin explicar la base. El extracto dice 68 m² de área privada. Todavía no puedes comparar ambos datos como si fueran la misma medida.',
+  parqueadero:'El anuncio dice «parqueadero privado». El extracto identifica el apartamento, pero no muestra qué cupo ni qué derecho se incluyen.',
+};
 const DISCREPANCIES = [
   {id:'identidad', title:'Identidad del folio', prompt:'La dirección general coincide, pero el extracto identifica a otra unidad. ¿Qué harías con esa evidencia?',
    evidence:[['Ficha ficticia de la visita','Apartamento Olivo · unidad 402','El anuncio identifica la torre y su dirección general.'],['Extracto registral ficticio recibido','Misma torre · unidad 204','El contacto dice que el documento basta porque coincide la dirección general.']],
@@ -32,8 +37,19 @@ export default function OlivoDocuments(){
   const [active,setActive]=useState(0);
   const [replies,setReplies]=useState({});
   const [saved,setSaved]=useState(true);
+  const [marks,setMarks]=useState({});
   const guideId=useId();
+  const contrastId=useId();
   const item=DISCREPANCIES[active], reply=replies[item.id];
+  const marked=marks[item.id] || [false,false];
+  const count=marked.filter(Boolean).length;
+  function toggleMark(index){
+    setMarks(current=>{
+      const next=[...(current[item.id]||[false,false])];
+      next[index]=!next[index];
+      return {...current,[item.id]:next};
+    });
+  }
   function check(event){
     event.preventDefault();
     const raw=new FormData(event.currentTarget).get('doc-choice');
@@ -56,10 +72,15 @@ export default function OlivoDocuments(){
     <div className="apartment-tour-actions" role="group" aria-label="Discrepancias del expediente">
       {DISCREPANCIES.map(({id,title},i)=><button type="button" key={id} className="button button-outline button-small" aria-pressed={i===active} onClick={()=>setActive(i)}>{String(i+1).padStart(2,'0')} · {title}</button>)}
     </div>
-    <div className="olivo-documents" aria-label="Evidencias de la discrepancia">
-      {item.evidence.map(([source,value,detail])=><article key={source} className="olivo-document">
-        <p className="olivo-document-label">{source}</p><h3>{value}</h3><p>{detail}</p>
+    <p className="olivo-contrast-instruction">Si quieres ver el contraste, marca el dato de cada tarjeta. También puedes responder directamente.</p>
+    <div className="olivo-documents" role="group" aria-label="Evidencias de la discrepancia">
+      {item.evidence.map(([source,value,detail],index)=><article key={source} className="olivo-document" data-evidence-marked={marked[index]}>
+        <p className="olivo-document-label">{source}</p><h3>{marked[index]?<mark>{value}</mark>:value}</h3><p>{detail}</p>
+        <button type="button" className="button button-outline button-small olivo-evidence-mark" aria-label={`Marcar dato ${index+1}: ${source}`} aria-pressed={marked[index]} aria-controls={contrastId} onClick={()=>toggleMark(index)}>Marcar dato {index+1}{marked[index]&&<span aria-hidden="true"> ✓</span>}</button>
       </article>)}
+    </div>
+    <div className="olivo-contrast-result" id={contrastId} role="status">
+      {count===1?<p>1 de 2 datos marcados. Marca el otro para ver qué cambia.</p>:count===2?<p><strong>Qué cambia entre las fuentes:</strong> {CONTRASTS[item.id]}</p>:null}
     </div>
     <form key={item.id} className="guided-visit-question" onSubmit={check}>
       <fieldset>
