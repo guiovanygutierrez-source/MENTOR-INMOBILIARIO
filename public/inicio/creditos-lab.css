@@ -50,3 +50,4 @@
 #loans-table .data-table :is(th,td):last-child{position:sticky;right:0;z-index:1;background:#152a40;min-width:50px;box-shadow:-1px 0 #445d73}
 #loans-table .table-remove{min-width:44px;min-height:44px;color:#ffd6b4;font-size:1.05rem;cursor:pointer}
 #loans-table .table-remove:focus-visible{outline:2px solid #ffdaa9;outline-offset:-3px}
+.credit-lab-remove{cursor:pointer;min-height:44px;padding:5px 3px;border:0;background:none;color:#ffc8ab;font:inherit;font-size:.73rem;text-align:left;text-decoration:underline;text-underline-offset:3px}

@@ -55,7 +55,7 @@ function creditLabCard(res,month){
  return `<article class="credit-lab-offer credit-lab-offer--${offer.key}" data-credit-card="${offer.key}">
   <div class="credit-lab-offer-head"><span class="credit-lab-letter">${offer.key.toUpperCase()}</span><div><strong>${esc(offer.name)}</strong><span>${creditLabMoney(offer.amount)} COP · ${creditLabRate(offer.years)} años · ${creditLabRate(offer.rate)} % EA</span></div><p><small>Cuota aproximada</small><strong>${creditLabMoney(payment)}</strong></p></div>
   <dl>${creditLabValues(res,month).map(([label,n],i)=>`<div><dt>${label}</dt><dd data-credit-metric="${i}">${creditLabMoney(n)}</dd></div>`).join('')}</dl>
-  <p class="credit-lab-total">Total al terminar: <strong>${creditLabMoney(total)}</strong></p>
+  <p class="credit-lab-total">Total al terminar: <strong>${creditLabMoney(total)}</strong></p>${Number.isSafeInteger(offer.id)?`<button type="button" class="credit-lab-remove" data-remove-loan="${offer.id}" aria-label="Eliminar escenario ${esc(offer.name)}">Quitar de mis escenarios</button>`:''}
  </article>`;
 }
 function creditLabChart(config,metric,month){
