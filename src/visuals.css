@@ -12,6 +12,9 @@
   transition: opacity 220ms ease, visibility 220ms ease;
 }
 
+#experience-root[hidden],
+body.auth-required #experience-root { display: none; }
+
 #experience-root[data-ready="true"] { opacity: 0.9; visibility: visible; }
 #experience-root canvas { display: block !important; pointer-events: none !important; }
 .experience-layer { position: relative; width: 100%; height: 100%; }

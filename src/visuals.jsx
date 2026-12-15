@@ -245,15 +245,14 @@ class SceneBoundary extends React.Component {
   render() { return this.state.failed ? null : this.props.children; }
 }
 
-function SceneContent({ scene, ready, reduced, barsRef, state }) {
+function SceneContent({ scene, ready, reduced, barsRef, state, scroll }) {
   const group = useRef();
   const core = useRef();
-  const scroll = useCanvasScroll();
   const readySignal = useRef(false);
 
   useFrame((_, delta) => {
     const globalScroll = window.__mentorScrollProgress || 0;
-    const sceneScroll = Math.max(globalScroll, scroll.offset || 0);
+    const sceneScroll = Math.max(globalScroll, scroll?.offset || 0);
     if (group.current) {
       const pointer = window.__mentorPointer || [0, 0];
       const scrollTurn = reduced ? 0 : sceneScroll * 0.34;
@@ -299,6 +298,11 @@ function SceneContent({ scene, ready, reduced, barsRef, state }) {
     return <group ref={group}><WireBuilding position={[0, -0.7, 0]} size={[1.35, 0.72 + (lesson % 5) * 0.16, 1.05]} color="#56dfeb" /><Line points={[[-1.2, -0.72, 0.65], [1.2, -0.72, 0.65]]} color="#387fa0" transparent opacity={0.8} /></group>;
   }
   return <CityModel group={group} />;
+}
+
+function ScrollScene(props) {
+  const scroll = useCanvasScroll();
+  return <SceneContent {...props} scroll={scroll} />;
 }
 
 function Experience({ scene, host }) {
@@ -347,11 +351,13 @@ function Experience({ scene, host }) {
           <ambientLight intensity={1.15} />
           <directionalLight position={[3, 5, 4]} intensity={2} color="#c1f4ff" />
           <pointLight position={[-3, 2, 1]} intensity={10} color="#00cfe5" distance={9} />
-          <ScrollControls pages={1} damping={0.28}>
-            <Suspense fallback={null}>
-              <SceneContent scene={scene} ready={markReady} reduced={Boolean(reduced)} barsRef={barsRef} state={sceneState} />
-            </Suspense>
-          </ScrollControls>
+          <Suspense fallback={null}>
+            {scene.kind === 'core'
+              ? <SceneContent scene={scene} ready={markReady} reduced={Boolean(reduced)} barsRef={barsRef} state={sceneState} />
+              : <ScrollControls pages={1} damping={0.28}>
+                  <ScrollScene scene={scene} ready={markReady} reduced={Boolean(reduced)} barsRef={barsRef} state={sceneState} />
+                </ScrollControls>}
+          </Suspense>
         </Canvas>
       </SceneBoundary>
     </div>
@@ -460,6 +466,7 @@ function mount() {
   const onPointer = (event) => {
     window.__mentorPointer = [event.clientX / Math.max(window.innerWidth, 1) * 2 - 1, 1 - event.clientY / Math.max(window.innerHeight, 1) * 2];
   };
+  const authScreen = document.getElementById('auth-screen');
   let currentKey = '';
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const renderPage = () => {
@@ -468,7 +475,9 @@ function mount() {
     // The learning activity (including the Olivo panorama) is independent of
     // decorative WebGL. Don't allocate or reparent a canvas on long lessons,
     // calculator pages, or for students who prefer less motion.
-    const showScene = !reducedMotion.matches && key !== 'leccion' && key !== 'herramientas';
+    const authPending = authScreen && (document.body.classList.contains('auth-required') || !authScreen.classList.contains('hidden'));
+    const studioHeadingReady = key !== 'mentor' || Boolean(document.querySelector('#page-content .page-heading'));
+    const showScene = !authPending && studioHeadingReady && !reducedMotion.matches && key !== 'leccion' && key !== 'herramientas';
     if (showScene) positionCanvas(host, key);
     else {
       if (host.parentElement !== document.body) document.body.appendChild(host);
@@ -499,10 +508,22 @@ function mount() {
   const content = document.getElementById('page-content');
   const mutations = new MutationObserver(syncState);
   if (content) mutations.observe(content, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'disabled'] });
+  const authMutations = new MutationObserver(renderPage);
+  if (authScreen) authMutations.observe(authScreen, { attributes: true, attributeFilter: ['class'] });
+  // Sign-out/search and preview fixtures may update the body independently of the panel.
+  const authClass = () => document.body.classList.contains('auth-required');
+  let authLocked = authClass();
+  const bodyMutations = new MutationObserver(() => {
+    const locked = authClass();
+    if (locked !== authLocked) { authLocked = locked; renderPage(); }
+  });
+  if (authScreen) bodyMutations.observe(document.body, { attributes: true, attributeFilter: ['class'] });
   renderPage();
 
   window.addEventListener('pagehide', () => {
     mutations.disconnect();
+    authMutations.disconnect();
+    bodyMutations.disconnect();
     removeApartmentTour();
     root.unmount();
     document.removeEventListener('input', syncState);

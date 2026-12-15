@@ -20,10 +20,10 @@
   <script src="mentor-engine.js?v=20261218" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase-auth.js?v=20261218" defer></script>
-  <script src="app.js?v=20261218" defer></script>
+  <script src="app.js?v=20261218-acceso" defer></script>
   <script type="module" src="/src/visuals.jsx"></script>
 </head>
-<body>
+<body class="auth-required">
   <div class="app-shell">
     <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
       <a class="brand" href="#inicio" aria-label="Mentor Inmobiliario, inicio">
@@ -50,7 +50,7 @@
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <div id="experience-root"></div>
+  <div id="experience-root" hidden></div>
   <dialog class="modal" id="onboarding-modal" aria-labelledby="onboarding-title">
     <form id="onboarding-form" method="dialog">
       <div class="modal-brand"><span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M4 15.1 16 5l12 10.1v12a1.9 1.9 0 0 1-1.9 1.9H5.9A1.9 1.9 0 0 1 4 27.1z"/><path d="M12 29V17h8v12M2 15l14-12 14 12"/></svg></span><span>MENTOR INMOBILIARIO</span></div>
