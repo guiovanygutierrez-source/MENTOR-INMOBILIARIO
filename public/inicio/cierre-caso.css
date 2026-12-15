@@ -1,0 +1,19 @@
+.capstone-sheet{--sheet-gold:#f0caa3;--sheet-muted:#bed0df;--sheet-line:#3d566d;background:linear-gradient(145deg,#142c3e,#112033 65%);border:1px solid var(--sheet-line);border-radius:12px;padding:clamp(13px,3vw,25px);margin:22px 0 13px;min-width:0;color:#f9f5ee}
+.capstone-sheet header{display:flex;justify-content:space-between;align-items:start;gap:10px;padding-bottom:13px;border-bottom:1px solid #587188}
+.capstone-sheet header p{color:var(--sheet-gold);font:700 .68rem/1.3 system-ui,sans-serif;letter-spacing:.125em;margin:0}
+.capstone-sheet header h3{color:#fff5e9;font-size:clamp(1.35rem,3.5vw,2.25rem);line-height:1.06;letter-spacing:-.045em;margin:5px 0}
+.capstone-sheet header>div>span,.capstone-property span,.capstone-sheet-note{color:var(--sheet-muted);font-size:.85rem;line-height:1.45}
+.capstone-stamp{padding:5px;border:1px solid #d9ad85;border-radius:4px;color:var(--sheet-gold);font:700 .62rem/1.2 system-ui,sans-serif;letter-spacing:.1em}
+.capstone-property{display:grid;gap:3px;margin:11px 0 14px}
+.capstone-property strong{font-size:1.02rem;color:#f9f5ee}
+.capstone-sheet-figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.capstone-sheet-figures>div{display:grid;gap:3px;align-content:start;background:#0c1e30;border:1px solid var(--sheet-line);border-radius:6px;padding:7px;min-width:0}
+.capstone-sheet-figures span,.capstone-sheet-figures small,.capstone-choices small{font-size:.76rem;color:var(--sheet-muted);line-height:1.28}
+.capstone-sheet-figures strong{font-size:clamp(.8rem,2.35vw,1rem);overflow-wrap:anywhere;color:#fff0dd}
+.capstone-choices{margin:10px 0 0}
+.capstone-choices>div{display:grid;grid-template-columns:minmax(95px,1fr) minmax(0,2fr);gap:7px;border-bottom:1px solid var(--sheet-line);padding:7px 0}
+.capstone-choices dt{font-size:.81rem;font-weight:700;color:var(--sheet-gold)}
+.capstone-choices dd{margin:0;color:#f8f4ef;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem;line-height:1.4}
+.capstone-choices small{display:block;margin-top:3px}
+.capstone-sheet-note{margin:9px 0 0}
+@media(max-width:530px){.capstone-choices>div{grid-template-columns:1fr;gap:3px}.capstone-sheet-figures>div{padding:5px}.capstone-sheet header{gap:5px}}

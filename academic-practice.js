@@ -349,6 +349,46 @@ function capstoneSelect(name,label,rows,draft){
 function capstoneText(name,label,placeholder,draft){
   return `<label class="academic-field"><span>${esc(label)}</span><textarea name="${name}" maxlength="${ACADEMIC_DRAFT_LIMIT}" placeholder="${esc(placeholder)}">${esc(draft[name]||'')}</textarea></label>`;
 }
+const CAPSTONE_VERDICTS = Object.freeze({
+  esperar:{label:'Pausaste la compra',choice:'Esperar y verificar',detail:'Primero quieres resolver los pendientes antes de retomar el caso.'},
+  renegociar:{label:'Decidiste renegociar',choice:'Revisar o renegociar el escenario',detail:'Quieres revisar el precio o las condiciones antes de comprometer dinero.'},
+  'avance-condicionado':{label:'Seguiste evaluando',choice:'Seguir evaluando, sin comprometer dinero',detail:'Tu interés quedó sujeto a las verificaciones que registraste.'},
+});
+const CAPSTONE_PROPERTY = 'Apartamento de práctica · Unidad 402';
+function capstoneVerdict(draft){
+  return Object.hasOwn(CAPSTONE_VERDICTS,draft.decision)?CAPSTONE_VERDICTS[draft.decision]:null;
+}
+function capstoneComparable(){
+  const {listing}=previsitRead();
+  return listing && listing!=='caso'?PREVISIT_LISTINGS[listing]:null;
+}
+function capstoneDecisionSheet(draft={}){
+  const result=capstoneVerdict(draft);
+  const comparison=capstoneComparable();
+  const {branch,reaction}=negotiationState();
+  const chosen=(rows,id)=>rows.find(row=>row[0]===id);
+  const criteria=[['Cómo comparaste',chosen(CAPSTONE_COMPARE,draft.comparables)],['Qué diste por comprobado',chosen(CAPSTONE_EVIDENCE,draft.evidencias)]];
+  const figures=assessOlivoCapstone(draft).calculations;
+  const displayLabels={reserva:'Faltante al cierre',base:'Margen mensual base',estres:'Margen en mes difícil'};
+  return `<section class="capstone-sheet" aria-labelledby="capstone-sheet-title">
+    <header><div><p>CIERRE DEL CASO · TU HOJA DE DECISIÓN</p><h3 id="capstone-sheet-title">${result?result.label:'Todavía no hay una decisión guardada'}</h3><span>${result?result.detail:'Guarda el borrador para ver aquí tu decisión y los datos que usaste.'}</span></div><span class="capstone-stamp">SIMULACIÓN</span></header>
+    <div class="capstone-property"><strong>${CAPSTONE_PROPERTY}</strong><span>Precio pedido: $280.000.000 COP · 68 m² privados según la ficha del caso.</span>
+    ${comparison?`<span>Referencia del módulo 2: ${esc(comparison.label)}, ${previsitMoney(comparison.price)} COP. Fue un comparable, no el inmueble de este cierre.</span>`:''}</div>
+    <div class="capstone-sheet-figures">${figures.map(item=>{
+      const value=capstoneCOP(draft[item.id]);
+      return `<div><span>${displayLabels[item.id]}</span><strong>${value===null?'Sin registrar':previsitMoney(value)+' COP'}</strong>${value===null?'':`<small>${item.ok?'Coincide con el caso':'Valor ingresado · Revisa el cálculo'}</small>`}</div>`;
+    }).join('')}</div>
+    <dl class="capstone-choices">
+      ${criteria.map(([label,row])=>`<div><dt>${label}</dt><dd>${row?esc(row[1]):'Sin registrar'}${row?`<small>${esc(row[2])}</small>`:''}</dd></div>`).join('')}
+      <div><dt>Qué hiciste al negociar</dt><dd>${branch&&reaction?esc(branch.label+' → '+reaction[0]):'No hay una decisión guardada del ensayo del módulo 9.'}</dd></div>
+      <div><dt>Por qué decidiste eso</dt><dd>${draft.razon?esc(draft.razon):'Sin registrar'}</dd></div>
+      <div><dt>Qué harías antes de avanzar</dt><dd>${draft.condicion?esc(draft.condicion):'Sin registrar'}
+      ${draft.responsable?`<small><strong>Quién y cuándo:</strong> ${esc(draft.responsable)}</small>`:''}
+      ${draft.evidencia?`<small><strong>Con qué soporte:</strong> ${esc(draft.evidencia)}</small>`:''}</dd></div>
+    </dl>
+    <p class="capstone-sheet-note">Es el resultado de tu ejercicio. No hubo una compra, reserva ni pago real.</p>
+    </section>`;
+}
 function olivoCapstoneMarkup(){
   const draft=academicEntry(10).draft, evidence=academicOlivoHandoff();
   const prior=Object.values(draft).some(Boolean);
@@ -371,6 +411,7 @@ function olivoCapstoneMarkup(){
       <p class="tool-disclaimer">No ingreses datos ni documentos reales. Este borrador se guarda solo en este navegador; no forma parte de las calificaciones ni se envía a Mentor.</p>
       <button class="button button-primary button-small" type="submit">Revisar y guardar borrador</button>
     </form>
+    <div data-capstone-sheet>${capstoneDecisionSheet(draft)}</div>
     <div data-capstone-feedback class="academic-feedback" role="status">${prior?capstoneReportMarkup(draft):''}</div>
     <form data-capstone-export><p>Descarga lo guardado como resumen del caso. El archivo excluye deliberadamente la identidad, las notas de texto libre y los datos del perfil.</p><button type="submit" class="button button-outline">Descargar resumen del expediente (.txt)</button><p data-export-status role="status"></p></form>
     <details class="guided-visit-record"><summary>Autoevaluar mi argumento con dos ejemplos</summary>
@@ -385,6 +426,8 @@ function saveOlivoCapstone(form){
   const draft=Object.fromEntries(fields.map(key=>[key,String(data.get(key)||'').trim().slice(0,ACADEMIC_DRAFT_LIMIT)]));
   academicEntry(10).draft=draft;
   const saved=saveAcademicLocal(), result=form.closest('#expediente-olivo')?.querySelector('[data-capstone-feedback]');
+  const sheet=form.closest('#expediente-olivo')?.querySelector('[data-capstone-sheet]');
+  if(sheet)sheet.innerHTML=capstoneDecisionSheet(draft);
   if(result)result.innerHTML=capstoneReportMarkup(draft)+(saved?'':'<p>No se pudo guardar el borrador fuera de esta sesión.</p>');
 }
 function capstoneExportText(draft,evidence){
@@ -393,16 +436,18 @@ function capstoneExportText(draft,evidence){
     const value=capstoneCOP(draft[item.id]);
     return item.label+': '+(value===null?'Pendiente':new Intl.NumberFormat('es-CO').format(value)+' COP');
   });
-  const decisions={esperar:'Esperar y verificar',renegociar:'Revisar o renegociar el escenario','avance-condicionado':'Seguir evaluando, sin comprometer dinero'};
+  const verdict=capstoneVerdict(draft), comparison=capstoneComparable();
   const tracked=ids=>ids.map(id=>titles[id]).filter(Boolean).map(value=>'• '+value).join('\n')||'Sin verificaciones registradas.';
   const description=(rows,id)=>rows.find(([key])=>key===id)?.[1]||'Pendiente';
   return [
-    'MENTOR INMOBILIARIO — EXPEDIENTE DE PRÁCTICA','Caso ficticio. No es asesoría ni autoriza una compra.',
+    'MENTOR INMOBILIARIO — EXPEDIENTE DE PRÁCTICA','Caso ficticio. No hubo una compra, reserva ni pago real.',
+    'INMUEBLE DEL CASO',CAPSTONE_PROPERTY+' · $280.000.000 COP de precio pedido · 68 m² privados según la ficha ficticia.',
+    ...(comparison?['REFERENCIA DEL MÓDULO 2',comparison.label+' · '+previsitMoney(comparison.price)+' COP de precio pedido. No es el inmueble del cierre.']:[]),
     'VISITA',tracked(evidence.visit),'DOCUMENTOS',tracked(evidence.documents),
     'NEGOCIACIÓN',negotiationRecap(),'PRESUPUESTO REGISTRADO',...numeric,
     'COMPARABLES',description(CAPSTONE_COMPARE,draft.comparables),
     'EVIDENCIA CONTRASTADA',description(CAPSTONE_EVIDENCE,draft.evidencias),
-    'DECISIÓN PROVISIONAL',Object.hasOwn(decisions,draft.decision)?decisions[draft.decision]:'Pendiente',
+    'DECISIÓN PROVISIONAL',verdict?verdict.choice:'Pendiente',
     'AUTOEVALUACIÓN','¿Qué cifra respalda la decisión? ¿Qué evidencia falta? ¿Qué haría cambiar la decisión?',
     'Este archivo no incluye datos de cuenta, perfil ni respuestas escritas.',
   ].join('\n\n')+'\n';

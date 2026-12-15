@@ -154,6 +154,18 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
 
   const routeMarkup = api.routePage();
   assert.match(routeMarkup, /Proyecto final/);
+  const blankDecision=vm.runInContext('capstoneDecisionSheet({})',context);
+  assert.match(blankDecision,/Todavía no hay una decisión guardada/);
+  const definedDecision=vm.runInContext('capstoneDecisionSheet({decision:"esperar",reserva:"14400000",razon:"<em>Mi cálculo</em>"})',context);
+  assert.match(definedDecision,/Pausaste la compra/);
+  assert.match(definedDecision,/Apartamento de práctica · Unidad 402/);
+  assert.match(definedDecision,/&lt;em&gt;Mi cálculo&lt;\/em&gt;/);
+  assert.doesNotMatch(definedDecision,/<em>Mi cálculo/);
+  const exportDecision=vm.runInContext('capstoneExportText({decision:"esperar",razon:"no incluir texto libre"},{visit:[],documents:[]})',context);
+  assert.match(exportDecision,/INMUEBLE DEL CASO/);
+  assert.match(exportDecision,/Esperar y verificar/);
+  assert.doesNotMatch(exportDecision,/no incluir texto libre/);
+
   assert.match(routeMarkup, /data-export-learning/);
   assert.match(routeMarkup, /data-import-learning/);
   assert.match(routeMarkup, /learning-backup-file/);
