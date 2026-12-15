@@ -98,6 +98,60 @@ function academicEntry(id){
   if(!root[id].draft||typeof root[id].draft!=='object')root[id].draft={};
   return root[id];
 }
+function validStudyExample(value){
+ return value?.version===1&&value.fichas&&typeof value.fichas==='object'&&!Array.isArray(value.fichas);
+}
+function installStudyExample(seed){
+ const user=window.MentorAuth?.user?.id;
+ if(!user||!validStudyExample(seed))return false;
+ const marker='mentor-guia-resuelta-v1:'+user;
+ try{
+  if(localStorage.getItem(marker)==='1')return true;
+  for(let id=1;id<=10;id++){
+   const example=seed.fichas[id];
+   const activity=academicPracticeFor(id);
+   const capstoneFields=['reserva','base','estres','comparables','evidencias','condicion','responsable','evidencia','decision','razon'];
+   if(!example||typeof example!=='object')continue;
+   const entry=academicEntry(id);
+   const fields=id===10?capstoneFields:(activity?.entregable?.campos||[]).map(x=>x.id);
+   for(const field of fields){
+    const sample=example.draft?.[field];
+    if(entry.draft[field]===undefined&&typeof sample==='string'&&sample.trim())entry.draft[field]=sample.trim().slice(0,ACADEMIC_DRAFT_LIMIT);
+   }
+   for(const step of activity?.pasos||[]){
+    const option=step.opciones.find(x=>x.id===example.answers?.[step.id]&&x.correcta);
+    if(option&&entry.answers[step.id]===undefined)entry.answers[step.id]=option.id;
+   }
+   if(id===9&&!entry.negotiation){
+    const path=example.negotiation?.path,reaction=example.negotiation?.reaction;
+    if(Object.hasOwn(NEGOTIATION_PATHS,path)&&Object.hasOwn(NEGOTIATION_PATHS[path].choices,reaction))entry.negotiation={path,reaction};
+   }
+  }
+  if(!saveAcademicLocal())return false;
+  for(const [prefix,ids,values] of [
+   ['mentor-visita-olivo-v1:',['area','luz','piso'],seed.visita],
+   ['mentor-documentos-olivo-v1:',['identidad','metraje','parqueadero'],seed.documentos],
+  ]){
+   if(!Array.isArray(values))continue;
+   const key=prefix+user;
+   let before=[];
+   try{before=JSON.parse(localStorage.getItem(key)||'[]');}catch{}
+   const old=Array.isArray(before)?before:[];
+   localStorage.setItem(key,JSON.stringify([...new Set([...old,...ids.filter(id=>values.includes(id))])]));
+  }
+  localStorage.setItem(marker,'1');
+  return true;
+ }catch{return false;}
+}
+function studyExampleBanner(id){
+ if(!validStudyExample(state.studyExample))return '';
+ return `<aside class="academic-evidence" aria-label="Guía resuelta"><strong>Guía resuelta · Caso ficticio</strong><p>Este es un ejemplo de referencia, no un intento de evaluación. Busca la nota modelo y la solución comentada en cada lección. Las fichas de ejemplo solo rellenan campos nuevos en este navegador; tus respuestas anteriores se conservan.</p>${id===10?'':'<a class="source-link" href="#leccion/10">Ir al expediente de referencia →</a>'}</aside>`;
+}
+function studyExampleQuiz(id){
+ if(!validStudyExample(state.studyExample))return '';
+ const questions=academicLessonQuestions(id);
+ return `<details class="guided-visit-record"><summary>Ver respuestas modelo de la evaluación</summary><p>Son soluciones de referencia. Abrirlas no cambia tu nota ni registra un intento.</p><ol>${questions.map(q=>`<li><strong>${esc(q.prompt)}</strong><p>${esc(q.options[q.answer])}</p><p>${esc(q.feedbackByOption?.[q.answer]||q.feedback||'')}</p></li>`).join('')}</ol></details>`;
+}
 function academicOlivoHandoff(){
   const user=window.MentorAuth?.user?.id||'local';
   function read(prefix,allowed){

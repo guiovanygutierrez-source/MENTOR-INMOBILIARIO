@@ -13,7 +13,7 @@ function diagnosticPage() {
   const recommendations = (diagnostic?.weakModules?.length ? diagnostic.weakModules : [nextModule().id])
     .map(id => MODULES[id - 1]).filter(Boolean);
   const result = diagnostic ? `<section class="diagnostic-result panel"><p class="eyebrow">TU RESULTADO</p><h2>${diagnostic.score === 5 ? 'Tienes una base sólida para empezar.' : 'Este es tu punto de partida.'}</h2><p>Respondiste correctamente ${diagnostic.score} de 5 preguntas. Este diagnóstico es orientativo: puedes repasar cualquier tema cuando quieras.</p><div class="diagnostic-recommendations"><strong>Te recomendamos empezar por</strong>${recommendations.map(m => `<a href="#leccion/${m.id}">Módulo ${m.id}: ${esc(m.title)} →</a>`).join('')}</div></section>` : '';
-  return `${pageHeading('ORIENTACIÓN PERSONAL','Diagnóstico de aprendizaje','Cinco preguntas para identificar qué temas te conviene estudiar primero. No afecta tu progreso ni tus datos guardados.')}${result}<form id="diagnostic-form" class="diagnostic-form panel">${DIAGNOSTIC_QUESTIONS.map((q, qi) => `<fieldset class="quiz-question"><legend><span>Pregunta ${qi + 1} de 5 · Módulo ${q.module}</span>${esc(q.prompt)}</legend>${q.options.map((option, oi) => `<label class="quiz-option"><input type="radio" name="diagnostic-${qi}" value="${oi}" ${Number(answers[qi]) === oi ? 'checked' : ''}><span>${esc(option)}</span></label>`).join('')}</fieldset>`).join('')}<button class="button button-primary" type="submit">${diagnostic ? 'Actualizar mi diagnóstico' : 'Ver mi recomendación'} →</button></form>${sourceFooter()}`;
+  return `${pageHeading('ORIENTACIÓN PERSONAL','Diagnóstico de aprendizaje','Cinco preguntas para identificar qué temas te conviene estudiar primero. No afecta tu progreso ni tus datos guardados.')}${result}<form id="diagnostic-form" class="diagnostic-form panel">${DIAGNOSTIC_QUESTIONS.map((q, qi) => `<fieldset class="quiz-question"><legend><span>Pregunta ${qi + 1} de 5 · Módulo ${q.module}</span>${esc(q.prompt)}</legend>${q.options.map((option, oi) => `<label class="quiz-option"><input type="radio" name="diagnostic-${qi}" value="${oi}" ${Number(answers[qi]) === oi ? 'checked' : ''}><span>${esc(option)}</span></label>`).join('')}</fieldset>`).join('')}<button class="button button-primary" type="submit">${diagnostic ? 'Actualizar mi diagnóstico' : 'Ver mi recomendación'} →</button></form>${validStudyExample(state.studyExample)?`<details class="guided-visit-record"><summary>Ver diagnóstico resuelto de referencia</summary><p>Estas respuestas modelo no cambian tu diagnóstico personal.</p><ol>${DIAGNOSTIC_QUESTIONS.map(q=>`<li><strong>${esc(q.prompt)}</strong><p>${esc(q.options[q.answer])}</p></li>`).join('')}</ol></details>`:''}${sourceFooter()}`;
 }
 
 function submitDiagnostic(form) {
@@ -87,7 +87,7 @@ function routeReviewSuggestions() {
     const attempt = state.attempts?.[module.id];
     const revised = typeof ACADEMIC_QUIZ_VERSION !== 'undefined' && attempt?.quizBank === ACADEMIC_QUIZ_VERSION && academicReviewFor(module.id)?.questions?.length === 3;
     if (attempt?.quizBank && !revised) {
-      if (Number.isFinite(Number(state.scores?.[module.id])) && Number(state.scores[module.id]) < 100) add(module.id, 'Resultado guardado', 'Repasa el módulo con la evaluación disponible.');
+      if (Number.isFinite(state.scores?.[module.id]) && Number(state.scores[module.id]) < 100) add(module.id, 'Resultado guardado', 'Repasa el módulo con la evaluación disponible.');
       return;
     }
     const questions = revised ? academicLessonQuestions(module.id) : [
@@ -103,7 +103,7 @@ function routeReviewSuggestions() {
       });
     } else if (attempt?.correct === false) {
       add(module.id, 'Evaluación', module.lesson.question);
-    } else if (Number.isFinite(Number(state.scores?.[module.id])) && Number(state.scores[module.id]) < 100) {
+    } else if (Number.isFinite(state.scores?.[module.id]) && Number(state.scores[module.id]) < 100) {
       add(module.id, 'Resultado guardado', `Mejor resultado: ${state.scores[module.id]}%.`);
     }
   });
@@ -126,7 +126,7 @@ function routeModuleDetails(module) {
     : locked
       ? `Para empezar, completa el módulo ${String(module.id - 1).padStart(2, '0')} · ${MODULES[module.id - 2].title}.`
       : `Requisito cubierto: completaste el módulo anterior.`;
-  return `<div class="route-module-detail"><div class="route-detail-meta"><span>${esc(module.duration)}</span><span>${complete ? `Mejor resultado: ${state.scores[module.id] ?? 0}%` : locked ? 'Vista previa disponible' : 'Listo para empezar'}</span></div><h3>${esc(module.title)}</h3><p>${esc(module.description)}</p><div class="route-outcomes"><h4>Al terminar podrás</h4><ul>${outcomes.slice(0, 3).map(outcome => `<li>${esc(outcome)}</li>`).join('')}</ul></div><p class="route-prerequisite">${esc(prerequisite)}</p>${locked ? `<button class="button button-primary" type="button" disabled>Completa el módulo anterior</button>` : `<a class="button button-primary" href="#leccion/${module.id}">${complete ? 'Repasar módulo' : 'Empezar módulo'}</a>`}</div>`;
+  return `<div class="route-module-detail"><div class="route-detail-meta"><span>${esc(module.duration)}</span><span>${complete ? (Number.isFinite(state.scores[module.id]) ? `Mejor resultado: ${state.scores[module.id]}%` : 'Sin calificación') : locked ? 'Vista previa disponible' : 'Listo para empezar'}</span></div><h3>${esc(module.title)}</h3><p>${esc(module.description)}</p><div class="route-outcomes"><h4>Al terminar podrás</h4><ul>${outcomes.slice(0, 3).map(outcome => `<li>${esc(outcome)}</li>`).join('')}</ul></div><p class="route-prerequisite">${esc(prerequisite)}</p>${locked ? `<button class="button button-primary" type="button" disabled>Completa el módulo anterior</button>` : `<a class="button button-primary" href="#leccion/${module.id}">${complete ? 'Repasar módulo' : 'Empezar módulo'}</a>`}</div>`;
 }
 
 function createLearningBackup() {
