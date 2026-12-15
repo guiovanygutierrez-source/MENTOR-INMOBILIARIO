@@ -1,100 +1,104 @@
-const hero = document.querySelector('#login-hero');
-if (hero) {
-  const image = hero.querySelector('#login-hero-image');
-  const caption = hero.querySelector('#login-hero-caption');
-  const controls = hero.querySelector('#login-hero-controls');
-  const status = hero.querySelector('#login-hero-status');
-  const start = hero.querySelector('#login-tour-start');
-  const pin = hero.querySelector('#login-tour-window');
-  const exercise = document.querySelector('#login-tour-exercise');
-  const title = exercise.querySelector('#login-tour-title');
-  const feedback = exercise.querySelector('#login-tour-feedback');
-  const photos = {
-    house: [image.getAttribute('src'), image.alt, caption.textContent],
-    apartment: ['/login/apartamento.webp', 'Sala de un apartamento con ventanales hacia una ciudad entre montañas.', 'Apartamento · Interior'],
-    inside: ['/login/casa-sala.webp', 'Sala de la casa al atardecer, con un ventanal hacia el jardín y lámparas encendidas.', 'Casa · Sala'],
-  };
-  const replies = {
-    photo: 'La foto mezcla luz natural y artificial. No te muestra cómo cambia la luz a lo largo del día.',
-    evidence: 'Bien: distingues lo que ves de lo que falta comprobar. La orientación y una visita en otro horario te ayudan a evaluar la luz natural.',
-    size: 'El tamaño del vidrio no basta. La orientación, los árboles o los edificios cercanos pueden limitar la luz.',
-  };
-  let active = 'house';
-  let request = 0;
-  controls.hidden = false;
+const screen = document.querySelector('#auth-screen');
+const track = document.querySelector('#login-film-track');
+const film = document.querySelector('#login-film');
 
-  function closeExercise(returnFocus = false) {
-    exercise.hidden = true;
-    pin.setAttribute('aria-expanded', 'false');
-    if (returnFocus && !pin.hidden) pin.focus();
+if (screen && track && film) {
+  const facade = film.querySelector('#login-scene-facade');
+  const door = film.querySelector('#login-scene-door');
+  const room = film.querySelector('#login-scene-room');
+  const stage = film.querySelector('#login-film-stage');
+  const title = film.querySelector('#login-film-headline');
+  const detail = film.querySelector('#login-film-detail');
+  const hint = film.querySelector('#login-film-hint');
+  const skip = film.querySelector('#login-film-skip');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const ready = new WeakSet();
+  const requested = new WeakSet();
+  const captions = [
+    ['01 / FACHADA', 'Aprende a mirar\nuna propiedad.', 'Una visita ilustrativa. El inmueble es ficticio.', 'Desplázate para entrar ↓'],
+    ['02 / ENTRADA', 'Cruza la entrada.', 'Fíjate en el acceso desde el jardín hasta la puerta.', 'Sigue hacia la sala ↓'],
+    ['03 / SALA', 'Mira hacia la luz.', 'Una imagen no te dice cómo cambia la luz natural durante el día. En una visita, vuelve a otra hora.', 'Recorrido completo'],
+  ];
+  const clamp = n => Math.max(0, Math.min(1, n));
+  const smooth = (a, b, p) => {
+    const t = clamp((p - a) / (b - a));
+    return t * t * (3 - 2 * t);
+  };
+  let frame = 0;
+  let lastScene = -1;
+  let bypass = false;
+  let wasVisible = false;
+
+  function markFrame() {
+    if (!frame) frame = requestAnimationFrame(render);
   }
-  image.addEventListener('error', () => { image.hidden = true; });
-  if (image.complete && !image.naturalWidth) image.hidden = true;
-
-  async function showScene(key, enteredWithTourControl) {
-    if (!Object.hasOwn(photos, key)) return;
-    const current = ++request;
-    status.textContent = '';
-    if (active === key && !image.hidden) return;
-    const [src, alt, label] = photos[key];
-    status.textContent = key === 'inside' ? 'Abriendo la sala…' : 'Cargando imagen…';
-    const next = new Image();
-    next.src = src;
-    try {
-      await next.decode();
-    } catch {
-      if (current === request) status.textContent = 'No se pudo cargar esta vista. Puedes reintentar o iniciar sesión.';
+  function requestScene(image) {
+    if (requested.has(image)) return;
+    requested.add(image);
+    image.addEventListener('load', () => { ready.add(image); markFrame(); }, {once:true});
+    image.src = image.dataset.src;
+    if (image.complete && image.naturalWidth) { ready.add(image); markFrame(); }
+  }
+  function showCaption(index) {
+    if (index === lastScene) return;
+    lastScene = index;
+    const copy = captions[index];
+    film.dataset.scene = ['facade','door','room'][index];
+    stage.textContent = copy[0];
+    title.textContent = copy[1];
+    detail.textContent = copy[2];
+    hint.textContent = copy[3];
+  }
+  function render() {
+    frame = 0;
+    const visible = document.body.classList.contains('auth-required') && !screen.classList.contains('hidden');
+    if (!visible && wasVisible) bypass = false;
+    wasVisible = visible;
+    const motion = visible && !reduced.matches && !bypass;
+    screen.classList.toggle('cinematic-enabled', motion);
+    if (!motion) {
+      film.style.setProperty('--tour-progress', 0);
+      for (const image of [facade, door, room]) image.removeAttribute('style');
+      showCaption(0);
       return;
     }
-    if (current !== request) return;
-    status.textContent = '';
-    closeExercise();
-    active = key;
-    image.src = src;
-    image.alt = alt;
-    image.hidden = false;
-    caption.textContent = label;
-    hero.dataset.scene = key;
-    pin.hidden = key !== 'inside';
-    start.hidden = key === 'apartment';
-    start.dataset.loginPhoto = key === 'inside' ? 'house' : 'inside';
-    start.textContent = key === 'inside' ? '← Volver a la fachada' : 'Entrar a la casa →';
-    for (const button of controls.querySelectorAll('[aria-pressed][data-login-photo]')) {
-      button.setAttribute('aria-pressed', String(button.dataset.loginPhoto === (key === 'inside' ? 'house' : key)));
+
+    const bounds = track.getBoundingClientRect();
+    const p = clamp(((Number.parseFloat(getComputedStyle(film).top) || 0) - bounds.top) / Math.max(1, track.offsetHeight - film.offsetHeight));
+    // Native scrolling owns the timeline; rendering never cancels wheel or touch events.
+    if (p > .015) {
+      requestScene(door);
+      requestScene(room);
     }
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && typeof image.animate === 'function') {
-      for (const animation of image.getAnimations()) animation.cancel();
-      image.animate([{opacity: .54}, {opacity: 1}], {duration: 210, easing: 'ease-out'});
-    }
-    if (key === 'inside' && enteredWithTourControl && document.activeElement === start) pin.focus({preventScroll: true});
+    film.style.setProperty('--tour-progress', p);
+    const a = smooth(0,.54,p), b = smooth(.19,.73,p), c = smooth(.52,1,p);
+    const hasDoor = ready.has(door);
+    const doorFade = hasDoor ? smooth(.22,.48,p) : 0;
+    const roomFade = ready.has(room) ? smooth(hasDoor ? .58 : .34, hasDoor ? .83 : .72, p) : 0;
+
+    facade.style.transform = 'translate3d('+(-17*a)+'%,'+(-7*a)+'%,0) scale('+(1+(.68*a))+')';
+    door.style.transform = 'translate3d('+(-5*b)+'%,'+(-4*b)+'%,0) scale('+(1.035+.37*b)+')';
+    room.style.transform = 'translate3d('+(3*(1-c))+'%,'+(-2*c)+'%,0) scale('+(1.075+.17*c)+')';
+    door.style.opacity = doorFade;
+    room.style.opacity = roomFade;
+    // Keep the last available image visible on slow or failed image requests.
+    showCaption(roomFade >= .52 ? 2 : doorFade >= .52 ? 1 : 0);
   }
 
-  controls.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-login-photo]');
-    if (button) void showScene(button.dataset.loginPhoto, button === start);
-  });
-  pin.addEventListener('click', () => {
-    if (!exercise.hidden) return closeExercise(true);
-    exercise.hidden = false;
-    pin.setAttribute('aria-expanded', 'true');
-    title.focus();
-  });
-  exercise.addEventListener('click', (event) => {
-    if (event.target.closest('#login-tour-close')) return closeExercise(true);
-    if (event.target.closest('#login-tour-to-auth')) {
-      document.querySelector('#auth-email')?.focus();
-      return;
-    }
-    const answer = event.target.closest('[data-entrance-answer]');
-    if (!answer || !Object.hasOwn(replies, answer.dataset.entranceAnswer)) return;
-    for (const choice of exercise.querySelectorAll('[data-entrance-answer]')) {
-      choice.setAttribute('aria-pressed', String(choice === answer));
-    }
-    feedback.textContent = replies[answer.dataset.entranceAnswer];
-  });
-  exercise.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || exercise.hidden) return;
+  skip?.addEventListener('click', event => {
+    const email = document.querySelector('#auth-email');
+    if (!email) return;
     event.preventDefault();
-    closeExercise(true);
+    bypass = true;
+    render();
+    email.focus({preventScroll:true});
+    email.scrollIntoView({block:'center',behavior:'instant'});
   });
+  window.addEventListener('scroll', markFrame, {passive:true});
+  window.addEventListener('resize', markFrame, {passive:true});
+  reduced.addEventListener('change', markFrame);
+  const auth = new MutationObserver(markFrame);
+  auth.observe(document.body, {attributes:true,attributeFilter:['class']});
+  auth.observe(screen, {attributes:true,attributeFilter:['class']});
+  render();
 }

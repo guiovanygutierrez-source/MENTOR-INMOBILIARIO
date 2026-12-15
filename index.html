@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="olivo-first-look.css">
   <link rel="stylesheet" href="premium.css?v=20261215-revision">
-  <link rel="stylesheet" href="/login/portada.css">
+  <link rel="stylesheet" href="/login/portada.css?v=recorrido">
   <script src="core.js?v=20261124" defer></script>
   <script src="lecciones-ampliadas.js?v=20261215-revision" defer></script>
   <script src="academic-review.js?v=20261215-revision" defer></script>
@@ -66,37 +66,26 @@
     </form>
   </dialog>
   <section id="auth-screen" class="auth-screen" aria-labelledby="auth-title">
-    <div class="login-tour">
-      <div class="login-hero" id="login-hero" data-scene="house" role="group" aria-label="Galería y visita de práctica">
-        <img class="login-hero__image" id="login-hero-image" src="/login/casa.webp" alt="Casa contemporánea de dos pisos con celosías de madera y un jardín al atardecer." width="768" height="1024" decoding="async" fetchpriority="high">
-        <button class="login-tour__pin" id="login-tour-window" type="button" aria-controls="login-tour-exercise" aria-expanded="false" hidden><span aria-hidden="true">+</span> Inspeccionar ventanal</button>
-        <div class="login-hero__content">
-          <p class="login-hero__kicker">MENTOR INMOBILIARIO <span></span> COLOMBIA</p>
-          <p class="login-hero__headline">Aprende a mirar<br class="login-hero__break"> una propiedad.</p>
-          <p class="login-hero__caption" id="login-hero-caption" aria-live="polite">Casa · Fachada</p>
-          <p class="login-hero__note">Caso ficticio · Visita opcional</p>
-          <div class="login-hero__controls" id="login-hero-controls" role="group" aria-label="Elegir vista" hidden>
-            <button type="button" aria-pressed="true" data-login-photo="house">Casa</button>
-            <button type="button" aria-pressed="false" data-login-photo="apartment">Apartamento</button>
-            <button type="button" class="login-tour__start" id="login-tour-start" data-login-photo="inside">Entrar a la casa <span aria-hidden="true">→</span></button>
+    <div class="login-film-track" id="login-film-track">
+      <section class="login-film" id="login-film" aria-label="Visita ilustrativa: de la fachada a la sala">
+        <div class="login-film__scenes">
+          <img id="login-scene-facade" class="login-film__image login-film__image--facade" src="/login/casa.webp" alt="Fachada de una casa contemporánea con madera y jardín, al atardecer." width="768" height="1024" decoding="async" fetchpriority="high">
+          <img id="login-scene-door" class="login-film__image login-film__image--door" alt="" width="768" height="1024" data-src="/login/casa-entrada.webp" decoding="async" aria-hidden="true">
+          <img id="login-scene-room" class="login-film__image login-film__image--room" alt="" width="768" height="1024" data-src="/login/casa-sala.webp" decoding="async" aria-hidden="true">
+        </div>
+        <div class="login-film__top">
+          <span>MENTOR INMOBILIARIO <b></b> COLOMBIA</span>
+          <a class="login-film__skip" id="login-film-skip" href="#auth-email">Ir a iniciar sesión</a>
+        </div>
+        <div class="login-film__copy">
+          <p class="login-film__stage" id="login-film-stage" aria-hidden="true">01 / FACHADA</p>
+          <p class="login-film__headline" id="login-film-headline">Aprende a mirar<br> una propiedad.</p>
+          <p class="login-film__detail" id="login-film-detail">Una visita ilustrativa. El inmueble es ficticio.</p>
+          <div class="login-film__guide" aria-hidden="true">
+            <span id="login-film-hint">Desplázate para entrar <b>↓</b></span>
+            <div class="login-film__progress"><i></i></div>
           </div>
         </div>
-        <p id="login-hero-status" class="login-tour__status" role="status"></p>
-      </div>
-      <section class="login-tour__exercise" id="login-tour-exercise" aria-labelledby="login-tour-title" hidden>
-        <div class="login-tour__exercise-head">
-          <div><p class="login-hero__kicker">UNA DECISIÓN DE VISITA</p><h2 id="login-tour-title" tabindex="-1">¿Qué te dice el ventanal?</h2></div>
-          <button type="button" id="login-tour-close" class="login-tour__secondary" aria-label="Cerrar ejercicio">Cerrar</button>
-        </div>
-        <p>En la foto hay luz de afuera y lámparas encendidas. ¿Qué harías antes de decir que la sala recibe buena luz natural todo el día?</p>
-        <fieldset class="login-tour__choices">
-          <legend class="sr-only">Escoge una respuesta</legend>
-          <button type="button" data-entrance-answer="photo" aria-pressed="false">Dar por hecho que es luminosa porque la foto se ve clara.</button>
-          <button type="button" data-entrance-answer="evidence" aria-pressed="false">Revisar la orientación y observar la sala a distintas horas, con las lámparas apagadas.</button>
-          <button type="button" data-entrance-answer="size" aria-pressed="false">Confiar en que el tamaño del ventanal basta.</button>
-        </fieldset>
-        <p class="login-tour__feedback" id="login-tour-feedback" role="status" aria-live="polite"></p>
-        <button type="button" class="login-tour__secondary" id="login-tour-to-auth">Ir al inicio de sesión →</button>
       </section>
     </div>
     <form id="auth-form" class="auth-card">
