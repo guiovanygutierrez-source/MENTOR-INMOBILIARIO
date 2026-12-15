@@ -82,19 +82,76 @@ function buy3Result(millions,month){
  return {price,priceM:price/1000000,initial:price*.20,close:base.closingCosts,reserve:PREVISIT_BUDGET.reserve,savings:PREVISIT_BUDGET.savings,gap:base.savingsGap,base:base.monthlyBalance,hard:hard.monthlyBalance,margin:month==='adverso'?hard.monthlyBalance:base.monthlyBalance};
 }
 function buy3Money(value){return (value<0?'−':'')+previsitMoney(Math.abs(value));}
+const BUY3_FIELDS = {
+ price:['buy-price','precio'],
+ savings:['buy-savings','ahorros'],
+ emergencyReserve:['buy-reserve','reserva'],
+ income:['buy-income','ingresos'],
+ expenses:['buy-expenses','gastos del hogar'],
+ monthlyHousingCosts:['buy-housing-costs','gastos de la vivienda'],
+ downPayment:['buy-down','cuota inicial'],
+ termYears:['buy-term','plazo'],
+ annualRatePercent:['buy-rate','tasa EA'],
+ closingCostPercent:['buy-cost-rate','costos de cierre'],
+ hardIncome:['buy-hard-income','ingresos del mes difícil'],
+ hardCosts:['buy-hard-costs','gastos de vivienda del mes difícil']
+};
+const BUY3_DECIMAL = new Set(['termYears','annualRatePercent','closingCostPercent']);
+const BUY3_HARD = new Set(['hardIncome','hardCosts']);
+function buy3ReadForm(formDocument=document){
+ const raw=Object.fromEntries(Object.entries(BUY3_FIELDS).map(([key,[id]])=>[key,formDocument.getElementById(id)?.value??'']));
+ return buy3FormScenario(raw);
+}
+function buy3FormScenario(raw){
+ const values={},missing=[],invalid=[],optionalInvalid=[];
+ for(const [key,[,label]] of Object.entries(BUY3_FIELDS)){
+  const input=String(raw[key]??'').trim();
+  if(!input){if(!BUY3_HARD.has(key))missing.push(label);continue;}
+  const decimal=BUY3_DECIMAL.has(key), valid=decimal?/^\d+(?:[.,]\d{1,4})?$/.test(input):/^\d[\d.\s]*?(?:,\d{1,2})?$/.test(input);
+  const amount=decimal?Number(input.replace(',','.')):parseCOP(input);
+  if(!valid||!Number.isFinite(amount)||(!decimal&&!Number.isSafeInteger(amount))){
+   (BUY3_HARD.has(key)?optionalInvalid:invalid).push('Revisa «'+label+'».');continue;
+  }
+  values[key]=amount;
+ }
+ if(values.price===0)invalid.push('El precio debe ser mayor que cero.');
+ if(values.termYears!==undefined&&(values.termYears<1||values.termYears>40))invalid.push('El plazo debe estar entre 1 y 40 años.');
+ if(values.closingCostPercent>100)invalid.push('Los costos de cierre no pueden superar el 100 % del precio.');
+ if(values.downPayment>values.price)invalid.push('La cuota inicial no puede superar el precio.');
+ if(invalid.length||missing.length)return {values,error:invalid[0]||'Completa: '+missing.join(', ')+'.',scenario:null};
+ function run(income,housingCosts){
+  const result=MentorCore.homePurchaseScenario({...values,income,monthlyHousingCosts:housingCosts});
+  return {...result,monthlyBalance:income-result.installment-values.expenses-housingCosts};
+ }
+ const scenario=run(values.income,values.monthlyHousingCosts);
+ const hard=values.hardIncome!==undefined&&values.hardCosts!==undefined&&!optionalInvalid.length?run(values.hardIncome,values.hardCosts):null;
+ return {values,scenario,hard,hardHint:optionalInvalid[0]||'Si quieres comparar un mes difícil, ingresa sus ingresos y gastos de vivienda en «Mis cifras».'};
+}
+function buy3LiveResult(snapshot,month){
+ if(!snapshot?.scenario)return null;
+ const {values:v,scenario:s,hard}=snapshot;
+ return {price:v.price,initial:v.downPayment,close:s.closingCosts,reserve:v.emergencyReserve,savings:v.savings,gap:s.savingsGap,base:s.monthlyBalance,hard:hard?.monthlyBalance??null,margin:month==='adverso'&&hard?hard.monthlyBalance:s.monthlyBalance,
+  assumptions:month==='adverso'&&hard?`Ingresos ${buy3Money(v.hardIncome)}; gastos de vivienda ${buy3Money(v.hardCosts)}.`:`Ingresos ${buy3Money(v.income)}; gastos de vivienda ${buy3Money(v.monthlyHousingCosts)}.`};
+}
+function buy3Rows(v){
+ return [['Cuota inicial',v?.initial,'initial'],['Gastos de cierre',v?.close,'close'],['Reserva que conservas',v?.reserve,'reserve']];
+}
+function buy3RailScale(v){
+ return Math.max(1,(v?.initial??0)+(v?.close??0)+(v?.reserve??0),v?.savings??0);
+}
 function buy3Closing(v){
- const max=92000000, rows=[['Cuota inicial',v.initial,'initial'],['Gastos de cierre',v.close,'close'],['Reserva que conservas',v.reserve,'reserve']];
- return `<div class="buy3-rail" aria-hidden="true">${rows.map(row=>`<i class="buy3-segment--${row[2]}" style="--segment:${100*row[1]/max}%"></i>`).join('')}<b style="--savings:${100*v.savings/max}%"></b></div>
-  <p class="buy3-rail-note">La línea vertical marca los ahorros del caso: ${buy3Money(v.savings)}.</p>
-  <dl>${rows.map(row=>`<div><dt><i class="buy3-segment--${row[2]}" aria-hidden="true"></i>${row[0]}</dt><dd>${buy3Money(row[1])}</dd></div>`).join('')}</dl>`;
+ const max=buy3RailScale(v),rows=buy3Rows(v);
+ return `<div class="buy3-rail" aria-hidden="true">${rows.map(row=>`<i class="buy3-segment--${row[2]}" style="--segment:${100*(row[1]??0)/max}%"></i>`).join('')}<b style="--savings:${100*(v?.savings??0)/max}%"></b></div>
+  <p class="buy3-rail-note" data-buy3-savings>La línea vertical marca tus ahorros.</p>
+  <dl>${rows.map(row=>`<div><dt><i class="buy3-segment--${row[2]}" aria-hidden="true"></i>${row[0]}</dt><dd>${row[1]===undefined?'—':buy3Money(row[1])}</dd></div>`).join('')}</dl>`;
 }
 function buy3Monthly(v,month){
- return [['base','Mes base',v.base],['adverso','Mes difícil',v.hard]].map(([key,label,n])=>`<div class="buy3-month-line ${key===month?'is-viewed':''}"><span>${label}</span><div class="buy3-month-track" aria-hidden="true"><i class="${n<0?'is-negative':''}" style="--balance:${Math.min(100,Math.abs(n)/30000)}%"></i></div><strong>${buy3Money(n)}</strong></div>`).join('');
+ const scale=Math.max(3000000,Math.abs(v?.base??0),Math.abs(v?.hard??0));
+ return [['base','Mes base',v?.base],['adverso','Mes difícil',v?.hard]].map(([key,label,n])=>`<div class="buy3-month-line ${key===month?'is-viewed':''}"><span>${label}</span><div class="buy3-month-track" aria-hidden="true"><i class="${n<0?'is-negative':''}" style="--balance:${Math.abs(n??0)*100/scale}%"></i></div><strong>${n==null?'—':buy3Money(n)}</strong></div>`).join('');
 }
 function buyingStudioMarkup(){
- const v=buy3Result(BUY3_INITIAL_PRICE,'base');
  return `<section class="buy3" aria-labelledby="buy3-title">
-  <header class="buy3-head"><div><p class="buy3-index">LABORATORIO DE COMPRA / CASO FICTICIO</p><h2 id="buy3-title">Mueve el precio.<br>Mira qué cambia.</h2><p>Explora el apartamento y pon a prueba el mismo caso sin tocar tus cifras.</p></div><button class="buy3-jump" type="button" data-buy3-normal>Ir a la calculadora normal <span aria-hidden="true">↓</span></button></header>
+  <header class="buy3-head"><div><p class="buy3-index">LABORATORIO DE COMPRA / MIS CIFRAS</p><h2 id="buy3-title" tabindex="-1">Mueve el precio.<br>Mira qué cambia.</h2><p>Explora la maqueta y prueba el presupuesto con las cifras de tu calculadora.</p></div><button class="buy3-jump" type="button" data-buy3-normal>Ir a mis cifras <span aria-hidden="true">↓</span></button></header>
   <div class="buy3-grid">
    <div class="buy3-model-card">
     <div class="buy3-model-head"><span>01 / APARTAMENTO DE PRÁCTICA</span><span data-buy3-camera-label>VISTA GENERAL</span></div>
@@ -121,29 +178,34 @@ function buyingStudioMarkup(){
     <p class="buy3-panel-intro">No es lo mismo cubrir los gastos para comprar que poder pagar cada mes.</p>
     <button type="button" aria-expanded="false" aria-controls="buy3-budget" data-buy3-open class="button button-primary">Ver presupuesto <span aria-hidden="true">→</span></button>
     <div class="buy3-budget" id="buy3-budget" hidden>
-     <div class="buy3-price"><label for="buy3-price">Precio ficticio</label><output for="buy3-price" data-buy3-price-out>${buy3Money(v.price)} COP</output></div>
-     <input id="buy3-price" data-buy3-price type="range" min="220" max="360" step="1" value="${v.priceM}" aria-valuetext="${v.priceM} millones de pesos colombianos">
-     <p class="buy3-scale"><span>$220 M</span><span>$360 M</span></p>
-     <section class="buy3-result buy3-result--closing" aria-labelledby="buy3-close-title"><p id="buy3-close-title">Para cerrar sin tocar la reserva</p><strong data-buy3-gap>${buy3Money(v.gap)}</strong><small data-buy3-gap-label>Faltante al cierre</small><div data-buy3-closing>${buy3Closing(v)}</div></section>
-     <section class="buy3-result" aria-labelledby="buy3-month-title"><p id="buy3-month-title">Lo que queda después de pagar el mes</p>
-      <div class="buy3-month-switch" role="group" aria-label="Escenario mensual"><button type="button" data-buy3-month="base" aria-pressed="true">Mes base</button><button type="button" data-buy3-month="adverso" aria-pressed="false">Mes difícil</button></div>
-      <strong data-buy3-margin>${buy3Money(v.margin)}</strong><div data-buy3-monthly>${buy3Monthly(v,'base')}</div>
-      <small data-buy3-assumptions>Ingreso $8 M; costos de vivienda $500.000, además de la cuota.</small>
-     </section>
-     <details class="buy3-assumptions"><summary>Ver todos los supuestos del caso</summary><p>Ahorros $60 M, reserva $10 M, inicial del 20 % y gastos de cierre del 3 %. Crédito en pesos a veinte años al 12,5 % EA, sin seguros. Otros gastos y deudas de $3,2 M. El mes base supone $8 M de ingreso y $500.000 de costos de vivienda; el difícil $7 M y $800.000, además de la cuota.</p></details>
+     <div class="buy3-mode"><p data-buy3-mode-copy>La visualización espera tus cifras.</p><button type="button" class="button button-outline button-small" data-buy3-example aria-pressed="false">Ver ejemplo ficticio</button></div>
+     <p class="buy3-missing" data-buy3-missing>Completa los campos de «Mis cifras» para calcular el presupuesto.</p>
+     <div data-buy3-outputs hidden>
+      <div class="buy3-price"><label for="buy3-price">Precio del inmueble</label><output for="buy3-price" data-buy3-price-out>—</output></div>
+      <input id="buy3-price" data-buy3-price type="range" min="0" max="1" step="1" value="0" aria-label="Ajustar el precio del inmueble">
+      <p class="buy3-scale"><span data-buy3-min></span><span data-buy3-max></span></p>
+      <section class="buy3-result buy3-result--closing" aria-labelledby="buy3-close-title"><p id="buy3-close-title">Para cerrar sin tocar la reserva</p><strong data-buy3-gap>—</strong><small data-buy3-gap-label>Faltante al cierre</small><div data-buy3-closing>${buy3Closing(null)}</div></section>
+      <section class="buy3-result" aria-labelledby="buy3-month-title"><p id="buy3-month-title">Lo que queda después de pagar el mes</p>
+       <div class="buy3-month-switch" role="group" aria-label="Escenario mensual"><button type="button" data-buy3-month="base" aria-pressed="true">Mes base</button><button type="button" data-buy3-month="adverso" aria-pressed="false" disabled>Mes difícil</button></div>
+       <strong data-buy3-margin>—</strong><div data-buy3-monthly>${buy3Monthly(null,'base')}</div>
+       <small data-buy3-assumptions></small><small data-buy3-hard-hint></small>
+      </section>
+      <details class="buy3-assumptions" data-buy3-example-assumptions hidden><summary>Ver supuestos del ejemplo</summary><p>Ahorros $60 M, reserva $10 M, inicial del 20 % y gastos de cierre del 3 %. Crédito a veinte años al 12,5 % EA, sin seguros. Otros gastos y deudas de $3,2 M. En el mes base entran $8 M y la vivienda cuesta $500.000 al mes; en el difícil entran $7 M y cuesta $800.000. La cuota va aparte.</p></details>
+     </div>
      <p class="sr-only" role="status" data-buy3-status></p>
     </div>
-    <p class="buy3-disclaimer">Solo práctica. No guarda datos ni cambia la calculadora, tus fichas o tu avance.</p>
+    <p class="buy3-disclaimer">La gráfica y «Mis cifras» comparten el precio. El ejemplo es solo práctica y no toca tus datos. Nada se envía ni se guarda en tu cuenta.</p>
    </div>
   </div>
  </section>`;
 }
 
+let syncBuyingStudio=()=>{};
 if(typeof document!=='undefined'&&typeof window?.matchMedia==='function'){
  const buy3States=new WeakMap(), reducedBuy3=window.matchMedia('(prefers-reduced-motion: reduce)');
  function buy3State(root){
   if(!buy3States.has(root)){
-   buy3States.set(root,{yaw:.61,pitch:.56,desiredYaw:.61,desiredPitch:.56,month:'base',drag:null,raf:0,still:reducedBuy3.matches});
+   buy3States.set(root,{yaw:.61,pitch:.56,desiredYaw:.61,desiredPitch:.56,month:'base',example:false,priceM:BUY3_INITIAL_PRICE,range:null,drag:null,raf:0,still:reducedBuy3.matches});
    buy3States.get(root).still=root.querySelector('[data-buy3-still]').checked||reducedBuy3.matches;
   }
   return buy3States.get(root);
@@ -163,30 +225,77 @@ if(typeof document!=='undefined'&&typeof window?.matchMedia==='function'){
   };
   frame();
  }
- function buy3Update(root,state,announce){
-  const input=root.querySelector('[data-buy3-price]'),v=buy3Result(input.value,state.month);
-  input.setAttribute('aria-valuetext',`${v.priceM} millones de pesos colombianos`);
+ function buy3Update(root,state,announce=false,snapshot){
+  const example=state.example,form=example?null:(snapshot||buy3ReadForm());
+  if(!example&&!form?.hard)state.month='base';
+  const v=example?buy3Result(state.priceM,state.month):buy3LiveResult(form,state.month);
+  root.querySelector('[data-buy3-mode-copy]').textContent=example?'Estás viendo un ejemplo ficticio. No cambia tus cifras.':'La visualización usa lo que escribiste en «Mis cifras».';
+  root.querySelector('[data-buy3-example]').textContent=example?'Volver a mis cifras':'Ver ejemplo ficticio';
+  root.querySelector('[data-buy3-example]').setAttribute('aria-pressed',String(example));
+  const missing=root.querySelector('[data-buy3-missing]'),outputs=root.querySelector('[data-buy3-outputs]');
+  missing.hidden=Boolean(v);outputs.hidden=!v;
+  if(!v){missing.textContent=form?.error||'Completa tus cifras.';if(announce)root.querySelector('[data-buy3-status]').textContent=missing.textContent;return;}
+  const input=root.querySelector('[data-buy3-price]');
+  const priceValue=example?v.priceM:v.price;
+  if(!example&&(!state.range||priceValue<state.range[0]||priceValue>state.range[1])){
+   const increment=priceValue>=1000000?1000000:1;
+   state.range=[Math.max(1,Math.floor(priceValue*.69/increment)*increment),Math.min(Number.MAX_SAFE_INTEGER,Math.max(priceValue,Math.ceil(priceValue*1.31/increment)*increment))];
+  }
+  const [low,high]=example?[220,360]:state.range;
+  input.min=String(low);input.max=String(high);input.value=String(priceValue);
+  input.setAttribute('aria-valuetext',buy3Money(v.price)+' pesos colombianos');
   root.querySelector('[data-buy3-price-out]').textContent=buy3Money(v.price)+' COP';
+  root.querySelector('[data-buy3-min]').textContent=buy3Money(example?low*1000000:low);
+  root.querySelector('[data-buy3-max]').textContent=buy3Money(example?high*1000000:high);
   root.querySelector('[data-buy3-gap]').textContent=buy3Money(v.gap);
-  root.querySelector('[data-buy3-gap-label]').textContent=v.gap?'Faltante al cierre':'El ejemplo cubre cierre y reserva';
-  const rows=[v.initial,v.close,v.reserve];
-  root.querySelectorAll('[data-buy3-closing] .buy3-rail i').forEach((e,i)=>e.style.setProperty('--segment',100*rows[i]/92000000+'%'));
-  root.querySelectorAll('[data-buy3-closing] dd').forEach((e,i)=>{e.textContent=buy3Money(rows[i]);});
+  root.querySelector('[data-buy3-gap-label]').textContent=v.gap?'Faltante al cierre':example?'El ejemplo cubre cierre y reserva':'Tus ahorros cubren el cierre y la reserva';
+  const rows=buy3Rows(v),max=buy3RailScale(v);
+  root.querySelectorAll('[data-buy3-closing] .buy3-rail i').forEach((e,i)=>e.style.setProperty('--segment',100*rows[i][1]/max+'%'));
+  root.querySelector('[data-buy3-closing] .buy3-rail b').style.setProperty('--savings',100*v.savings/max+'%');
+  root.querySelector('[data-buy3-savings]').textContent='La línea vertical marca los ahorros: '+buy3Money(v.savings)+'.';
+  root.querySelectorAll('[data-buy3-closing] dd').forEach((e,i)=>{e.textContent=buy3Money(rows[i][1]);});
   root.querySelector('[data-buy3-margin]').textContent=buy3Money(v.margin);
   root.querySelector('[data-buy3-margin]').classList.toggle('is-negative',v.margin<0);
+  const scale=Math.max(3000000,Math.abs(v.base),Math.abs(v.hard??0));
   root.querySelectorAll('.buy3-month-line').forEach((row,i)=>{
    const n=i===0?v.base:v.hard;
    row.classList.toggle('is-viewed',i===(state.month==='base'?0:1));
-   const bar=row.querySelector('i');bar.classList.toggle('is-negative',n<0);bar.style.setProperty('--balance',Math.min(100,Math.abs(n)/30000)+'%');
-   row.querySelector('strong').textContent=buy3Money(n);
+   const bar=row.querySelector('i');bar.classList.toggle('is-negative',n<0);bar.style.setProperty('--balance',Math.abs(n??0)*100/scale+'%');
+   row.querySelector('strong').textContent=n==null?'—':buy3Money(n);
   });
-  root.querySelector('[data-buy3-assumptions]').textContent=state.month==='base'?'Ingreso $8 M; costos de vivienda $500.000, además de la cuota.':'Ingreso $7 M; costos de vivienda $800.000, además de la cuota.';
+  root.querySelector('[data-buy3-month="adverso"]').disabled=v.hard==null;
+  root.querySelectorAll('[data-buy3-month]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.buy3Month===state.month)));
+  root.querySelector('[data-buy3-hard-hint]').textContent=v.hard==null?form.hardHint:'';
+  root.querySelector('[data-buy3-assumptions]').textContent=example?(state.month==='base'?'Ejemplo: ingresos $8 M y gastos de vivienda $500.000.':'Ejemplo: ingresos $7 M y gastos de vivienda $800.000.'):v.assumptions;
+  root.querySelector('[data-buy3-example-assumptions]').hidden=!example;
   if(announce)root.querySelector('[data-buy3-status]').textContent=`Faltante al cierre: ${buy3Money(v.gap)}. Margen en el mes ${state.month==='base'?'base':'difícil'}: ${buy3Money(v.margin)}.`;
  }
+ syncBuyingStudio=(snapshot,announce=false,own=false)=>{
+  const root=document.querySelector('.buy3');
+  if(!root?.querySelector?.('[data-buy3-price]'))return;
+  const state=buy3State(root);
+  if(own&&state.example){state.example=false;state.month='base';state.range=null;}
+  buy3Update(root,state,announce,snapshot);
+ };
+ function moveBuy3Price(input,root,state,announce=false){
+  if(state.example){state.priceM=Number(input.value);buy3Update(root,state,announce);return;}
+  const field=document.getElementById('buy-price');
+  if(!field)return;
+  field.value=input.value;field.dispatchEvent(new Event('input',{bubbles:true}));
+  if(announce)syncBuyingStudio(undefined,true);
+ }
  document.addEventListener('click',e=>{
-  const button=e.target.closest('[data-buy3-normal],[data-buy3-turn],[data-buy3-open],[data-buy3-month],[data-buy3-view]');
+  const button=e.target.closest('[data-buy3-normal],[data-buy3-turn],[data-buy3-open],[data-buy3-month],[data-buy3-view],[data-buy3-example],[data-buy3-back]');
+  if(button?.hasAttribute('data-buy3-back')){
+   const h=document.getElementById('buy3-title'),open=document.querySelector('[data-buy3-open][aria-expanded="false"]');
+   open?.click();h?.focus({preventScroll:true});h?.scrollIntoView({block:'center'});return;
+  }
   const root=button?.closest('.buy3');if(!root)return;
   const state=buy3State(root);
+  if(button.hasAttribute('data-buy3-example')){
+   state.example=!state.example;state.month='base';state.priceM=BUY3_INITIAL_PRICE;state.range=null;
+   buy3Update(root,state,true);return;
+  }
   if(button.hasAttribute('data-buy3-view')){
    const surface=root.querySelector('[data-buy3-model]'),view=button.dataset.buy3View;
    surface.dataset.view=view;
@@ -217,7 +326,7 @@ if(typeof document!=='undefined'&&typeof window?.matchMedia==='function'){
    root.dataset.budget=String(expanded);
    if(root.querySelector('[data-buy3-model]').dataset.view==='orbit')root.querySelector('[data-buy3-camera-label]').textContent=expanded?'VISTA DE PRESUPUESTO':'VISTA GENERAL';
    state.desiredYaw=expanded?.23:.61;state.desiredPitch=expanded?.77:.56;
-   buy3Camera(root,state);return;
+   buy3Camera(root,state);buy3Update(root,state);return;
   }
   if(button.hasAttribute('data-buy3-turn')){
    const turn=Number(button.dataset.buy3Turn);
@@ -229,15 +338,33 @@ if(typeof document!=='undefined'&&typeof window?.matchMedia==='function'){
   buy3Update(root,state,true);
  });
  document.addEventListener('input',e=>{
-  const root=e.target.closest('[data-buy3-price]')?.closest('.buy3');if(root)buy3Update(root,buy3State(root),false);
+  const root=e.target.closest('[data-buy3-price]')?.closest('.buy3');
+  if(root){moveBuy3Price(e.target,root,buy3State(root));return;}
+  if(Object.values(BUY3_FIELDS).some(([id])=>id===e.target.id)){
+   const snapshot=buy3ReadForm();syncBuyingStudio(snapshot,false,true);
+   if(document.getElementById('buy-result')){
+    if(snapshot.scenario)renderBuyEstimate(snapshot);
+    else document.getElementById('buy-result').remove();
+   }
+  }
  });
  document.addEventListener('change',e=>{
   const root=e.target.closest('.buy3');if(!root)return;
-  if(e.target.matches('[data-buy3-price]'))buy3Update(root,buy3State(root),true);
+  if(e.target.matches('[data-buy3-price]'))moveBuy3Price(e.target,root,buy3State(root),true);
   if(e.target.matches('[data-buy3-still]')){
    const state=buy3State(root);state.still=e.target.checked;
    root.dataset.still=String(state.still);if(state.still)buy3Camera(root,state,true);
   }
+ });
+ document.addEventListener('keydown',e=>{
+  const slider=e.target.closest('[data-buy3-price]'),root=slider?.closest('.buy3');
+  const state=root&&buy3State(root);
+  if(!state||state.example||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','PageUp','PageDown'].includes(e.key))return;
+  e.preventDefault();
+  const sign=['ArrowRight','ArrowUp','PageUp'].includes(e.key)?1:-1;
+  const step=Math.max(1,Math.round((Number(slider.max)-Number(slider.min))/(e.key.startsWith('Page')?12:120)));
+  slider.value=String(Math.max(Number(slider.min),Math.min(Number(slider.max),Number(slider.value)+sign*step)));
+  moveBuy3Price(slider,root,state,true);
  });
  document.addEventListener('pointerdown',e=>{
   if(e.button!==0||!e.isPrimary)return;

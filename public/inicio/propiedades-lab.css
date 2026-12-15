@@ -10,3 +10,9 @@
 @media(prefers-reduced-motion:no-preference){.prop-lab-controls button{transition:background-color .14s ease}}
 
 .prop-area--a,.prop-area--b{transform-box:fill-box;transform-origin:center}
+
+.prop-lab [data-prop-lab-example]{min-height:44px;margin-top:8px;border:1px solid #6b8998;border-radius:5px;padding:5px 9px;background:#142c42;color:#eaf2f3;font:inherit;font-size:.78rem;cursor:pointer}.prop-lab [data-prop-lab-example][aria-pressed="true"]{background:#24554f;border-color:#9cded0}
+
+
+.prop-area--a,.prop-area--b{transform-box:fill-box;transform-origin:center}
+.prop-lab [data-prop-lab-edit]{margin:7px 6px 5px 0;padding:5px 7px;border:0;color:#a7e0d4;background:none;min-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}

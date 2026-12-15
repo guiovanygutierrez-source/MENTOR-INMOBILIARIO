@@ -72,3 +72,13 @@
 .buy3-view-choice button{cursor:pointer;border:1px solid #668396;border-radius:4px;padding:5px 8px;min-height:44px;color:#ddebeb;background:#142e42;font:inherit;font-size:.75rem;line-height:1.16}
 .buy3-model-tools button:disabled{opacity:.56;cursor:not-allowed}
 .buy3-model-caption[data-buy3-render-status]{margin-bottom:0}
+
+.buy3-mode{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap;padding:6px 0}
+.buy3-mode p,.buy3-missing{margin:0;font-size:.79rem;color:#c9dce6;line-height:1.36}
+.buy3-missing{padding:8px;border:1px dashed #7392a3;border-radius:6px}
+.buy3-mode button{min-height:44px}
+.buy3-month-switch button:disabled{opacity:.58;cursor:not-allowed}
+.buy3-result small[data-buy3-hard-hint]:empty{display:none}
+.buy3-scale span{overflow-wrap:anywhere;max-width:48%}
+.buy3-optional-case{margin:14px 0 0;padding:0 12px;border:1px solid #436076;border-radius:8px;background:#12293c}
+.buy3-optional-case summary{min-height:44px;padding:10px 0;cursor:pointer;color:#cbebed;font-weight:660}

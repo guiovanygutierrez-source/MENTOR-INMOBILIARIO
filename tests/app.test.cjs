@@ -162,6 +162,16 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   const studio3D=vm.runInContext('buyingStudioMarkup()',context);
   assert.match(studio3D,/data-buy3-view="plan"/);
   assert.match(studio3D,/data-buy3-render/);
+  assert.match(studio3D,/Ver ejemplo ficticio/);
+  assert.match(studio3D,/data-buy3-outputs hidden/);
+  const buyUser={price:'300.000.000',savings:'60.000.000',emergencyReserve:'10.000.000',income:'8.000.000',expenses:'3.000.000',monthlyHousingCosts:'0',downPayment:'60.000.000',termYears:'20',annualRatePercent:'12.5',closingCostPercent:'3'};
+  const evaluateBuy=changes=>vm.runInContext('buy3FormScenario('+JSON.stringify({...buyUser,...changes})+')',context);
+  assert.equal(evaluateBuy({}).scenario.savingsGap,19000000);
+  assert.equal(evaluateBuy({}).hard,null);
+  assert.equal(evaluateBuy({price:''}).scenario,null);
+  assert.equal(evaluateBuy({hardIncome:'7.000.000',hardCosts:'500.000'}).hard.monthlyBalance,evaluateBuy({}).scenario.monthlyBalance-1500000);
+  assert.match(vm.runInContext('propertyLabMarkup([])',context),/Ver ejemplo ficticio/);
+
   assert.match(studio3D,/data-buy3-turn="-1" disabled/);
 
   const [creditA,creditB]=vm.runInContext('creditLabSelect().data',context);
