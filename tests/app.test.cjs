@@ -108,7 +108,7 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync('core.js', 'utf8'), context);
-  const source = fs.readFileSync('lecciones-ampliadas.js', 'utf8') + '\n' + fs.readFileSync('academic-practice.js', 'utf8') + '\n' + fs.readFileSync('olivo-first-look.js', 'utf8') + '\n' + fs.readFileSync('features.js', 'utf8') + '\n' + fs.readFileSync('videos-modulos.js', 'utf8') + '\n' + fs.readFileSync('mentor-engine.js', 'utf8') + '\n' + fs.readFileSync('app.js', 'utf8') + '\n;globalThis.__spec={render,routePage,lessonPage,mentorReply,sendMentorQuestion,mentorContainsSensitiveData,getMentorResponse:()=>latestMentorResponse,analyzeMentorScenario:(type,input)=>MentorAssistant.analyzeScenario(type,input),glossaryPage,mentorPage,renderActiveTool,personalizedPlan,loanTable,propertyTable,achievementsPanel,activityPanel,number,parseCOP,formatCOPExample,field,buyScenarioSuggestion,calcBuy,getState:()=>state,setHash:x=>location.hash=x,setTool:x=>activeTool=x,modules:MODULES,extras:LESSON_EXTRAS,createLearningBackup,validateLearningBackup,restoreLearningBackup};';
+  const source = fs.readFileSync('lecciones-ampliadas.js', 'utf8') + '\n' + fs.readFileSync('academic-review.js', 'utf8') + '\n' + fs.readFileSync('academic-practice.js', 'utf8') + '\n' + fs.readFileSync('olivo-first-look.js', 'utf8') + '\n' + fs.readFileSync('features.js', 'utf8') + '\n' + fs.readFileSync('videos-modulos.js', 'utf8') + '\n' + fs.readFileSync('mentor-engine.js', 'utf8') + '\n' + fs.readFileSync('app.js', 'utf8') + '\n;globalThis.__spec={render,routePage,lessonPage,academicLessonQuestions,glossaryMatches,mentorReply,sendMentorQuestion,mentorContainsSensitiveData,getMentorResponse:()=>latestMentorResponse,analyzeMentorScenario:(type,input)=>MentorAssistant.analyzeScenario(type,input),glossaryPage,mentorPage,renderActiveTool,personalizedPlan,loanTable,propertyTable,achievementsPanel,activityPanel,number,parseCOP,formatCOPExample,field,buyScenarioSuggestion,calcBuy,getState:()=>state,setHash:x=>location.hash=x,setTool:x=>activeTool=x,modules:MODULES,extras:LESSON_EXTRAS,createLearningBackup,validateLearningBackup,restoreLearningBackup};';
   vm.runInContext(source, context);
   const api = context.__spec;
   assert.match(el('#page-content').innerHTML, /TU SIGUIENTE PASO/);
@@ -197,11 +197,14 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
     assert.ok(page.includes(api.modules[id - 1].lesson.title), `no se renderizó el módulo ${id}`);
     for (const section of ['Ejemplo en Colombia', 'Caso práctico', 'EVALUACIÓN · CUENTA PARA TU AVANCE', 'Resumen de la lección']) assert.ok(page.includes(section), `falta ${section} en el módulo ${id}`);
     assert.ok(page.includes('id="section-0"'));
-    assert.equal((page.match(/class="lesson-block" id="section-/g) || []).length, 5, `la lección ${id} no muestra sus cinco temas`);
+    assert.equal((page.match(/class="lesson-block" id="section-/g) || []).length, 5+vm.runInContext(`academicReviewFor(${id}).sections.length`,context), `la lección ${id} no muestra sus secciones`);
     assert.match(page, /role="img" aria-label=/);
-    assert.match(page, /Pregunta 2 de 2/);
+    assert.match(page, /class="lesson-visual-steps"/);
+    assert.match(page, /notas se sincronizan con tu cuenta/);
+    assert.match(page, /Chequeo sin nota/);
+    assert.match(page, /Pregunta 3 de 3/);
     const scoredForm = page.match(/<form id="quiz-form"[^>]*>([\s\S]*?)<\/form>/)?.[1] || '';
-    assert.equal((scoredForm.match(/<fieldset class="quiz-question">/g) || []).length, 2, 'la evaluación debe tener dos preguntas');
+    assert.equal((scoredForm.match(/<fieldset class="quiz-question">/g) || []).length, 3, 'la evaluación debe tener tres preguntas');
     assert.match(scoredForm, /Enviar evaluación/);
     assert.doesNotMatch(scoredForm, /textarea|academic-choice|Guardar ficha/);
     assert.match(page, /<details class="lesson-block academic-disclosure academic-notes">[\s\S]*?id="case-answer"/);
@@ -233,6 +236,8 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   api.getState().lessonHistory = [{id:1,at:'2026-11-11T12:00:00.000Z',correct:true}];
   assert.match(api.activityPanel(), /Evaluación aprobada/);
   assert.match(api.glossaryPage(), /Glosario inmobiliario/);
+  assert.ok(api.glossaryMatches('AVALUO').some(([term])=>term==='Avalúo'));
+  assert.ok(api.glossaryMatches('CTL').some(([term])=>term==='Certificado de tradición y libertad'));
   assert.match(api.mentorPage(), /IA opcional por consulta; no se activa automáticamente/i);
   assert.match(api.mentorPage(), /id="mentor-ai-status"/);
   assert.match(api.mentorPage(), /id="mentor-ai-optin" type="checkbox" disabled/);
@@ -267,12 +272,24 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   const zeroCapitalReview = api.analyzeMentorScenario('inversion', {price:300000000,monthlyRent:2200000,vacantMonths:1,monthlyOperatingCosts:450000,monthlyDebtPayment:1200000,investedCapital:0}).text;
   assert.match(zeroCapitalReview, /no calculable porque el capital ingresado es cero/);
   api.getState().completed = [];
-  context.__quizAnswer = '1';
+  const keys = api.academicLessonQuestions(1).map(q=>q.answer);
+  assert.equal(keys.length,3);
+  const wrong = n=>String((n+1)%3);
+  context.__quizAnswers = [String(keys[0]),wrong(keys[1]),wrong(keys[2])];
   vm.runInContext('submitQuiz({dataset:{module:"1"}})', context);
   assert.deepEqual(Array.from(api.getState().completed), []);
-  context.__quizAnswer = '0';
+  assert.equal(api.getState().scores[1],33);
+  context.__quizAnswers = [String(keys[0]),String(keys[1]),wrong(keys[2])];
   vm.runInContext('submitQuiz({dataset:{module:"1"}})', context);
   assert.deepEqual(Array.from(api.getState().completed), [1]);
+  assert.equal(api.getState().scores[1],67);
+  api.getState().scores[1]=100;
+  api.getState().attempts[1]={answers:[0,1],correct:true,correctCount:1,count:3,quizBank:'academic-review-v1'};
+  context.__quizAnswers = keys.map(wrong);
+  vm.runInContext('submitQuiz({dataset:{module:"1"}})', context);
+  assert.deepEqual(Array.from(api.getState().completed), [1]);
+  assert.equal(api.getState().scores[1],100);
+  assert.equal(api.getState().attempts[1].count,4);
   api.setHash('#leccion/2');
   api.render();
   assert.match(el('#page-content').innerHTML, /Leer un mercado inmobiliario local/);
@@ -337,13 +354,14 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   context.__quizAnswer = undefined;
   vm.runInContext('submitQuiz({dataset:{module:"6"}})', context);
   assert.ok(!api.getState().completed.includes(6), 'una evaluación sin respuestas no aprueba');
-  context.__quizAnswers = [api.modules[5].lesson.answer, (api.extras[6].questions[0].answer + 1) % 3];
+  const keys6=api.academicLessonQuestions(6).map(q=>q.answer);
+  context.__quizAnswers = [String(keys6[0]), String(keys6[1]), wrong(keys6[2])];
   vm.runInContext('submitQuiz({dataset:{module:"6"}})', context);
-  assert.ok(api.getState().completed.includes(6), 'una respuesta correcta de dos permite avanzar');
-  assert.equal(api.getState().scores[6], 50);
+  assert.ok(api.getState().completed.includes(6), 'dos respuestas correctas de tres permiten avanzar');
+  assert.equal(api.getState().scores[6], 67);
   for (let id = 1; id <= 10; id++) {
     api.getState().completed = Array.from({length: id - 1}, (_, i) => i + 1);
-    context.__quizAnswers = [api.modules[id - 1].lesson.answer, api.extras[id].questions[0].answer];
+    context.__quizAnswers = api.academicLessonQuestions(id).map(q=>String(q.answer));
     context.__quizAnswer = undefined;
     vm.runInContext(`submitQuiz({dataset:{module:"${id}"}})`, context);
     assert.ok(api.getState().completed.includes(id), `la evaluación no desbloquea el módulo ${id}`);
@@ -407,7 +425,7 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   liveState.profile = {name:'Ana',objective:'invertir',horizon:'12',level:'intermedio',income:6000000,savings:40000000};
   liveState.completed = [1, 2];
   liveState.scores = {1:100};
-  liveState.attempts = {1:{answers:[0,1],correct:true,correctCount:2,count:1}};
+  liveState.attempts = {1:{answers:[0,1],correct:true,correctCount:2,count:1},2:{answers:[0,1,2],correct:true,correctCount:3,count:1,quizBank:'academic-review-v2'}};
   liveState.lessonHistory = [{id:1,at:'2026-11-18T12:00:00.000Z',correct:true}];
   liveState.achievements = ['primer-paso','perfecto-1'];
   liveState.bookmarks = [1,2];
@@ -424,6 +442,7 @@ test('renderiza dashboard, protege módulos bloqueados y desbloquea el siguiente
   assert.equal(backup.loans, undefined);
   assert.equal(backup.chat, undefined);
   assert.deepEqual(backup.progress.completed, [1,2]);
+  assert.equal(backup.progress.attempts[2].answers.length,3);
   assert.deepEqual(backup.progress.achievements, ['primer-paso','perfecto-1']);
   assert.equal(backup.caseNotes['1'], 'Revisar gastos de cierre');
 

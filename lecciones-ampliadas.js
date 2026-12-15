@@ -99,5 +99,8 @@ function lessonVisual(visual) {
     const x = 40 + index * 306;
     return `<g><rect x="${x}" y="34" width="268" height="150" rx="18" fill="${fills[index]}" stroke="#dce5db"/><circle cx="${x + 34}" cy="70" r="20" fill="${accents[index]}"/><text x="${x + 34}" y="77" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">${index + 1}</text><text x="${x + 62}" y="75" font-size="30" font-weight="700" fill="#17372e">${esc(stage[0])}</text><path d="M${x + 24} 105H${x + 244}" stroke="#d6ded8"/><text x="${x + 24}" y="139" font-size="20" fill="#4b6257">${esc(stage[1])}</text></g>${index < 2 ? `<path d="M${x + 276} 109h22m-8-8 8 8-8 8" fill="none" stroke="${accents[index]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` : ''}`;
   }).join('');
-  return `<figure class="lesson-visual"><svg viewBox="0 0 940 218" role="img" aria-label="${esc(visual.alt)}" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="940" height="218" rx="24" fill="#f5f6f0"/>${nodes}</svg><figcaption>${esc(visual.caption)}</figcaption></figure>`;
+  const steps = visual.stages.map(([title,description], index) =>
+    `<li><span class="lesson-step-ordinal" aria-hidden="true">${String(index+1).padStart(2,'0')}</span><div><strong>${esc(title)}</strong><span>${esc(description)}</span></div></li>`
+  ).join('');
+  return `<figure class="lesson-visual"><svg class="lesson-visual-diagram" viewBox="0 0 940 218" role="img" aria-label="${esc(visual.alt)}" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="940" height="218" rx="24" fill="#f5f6f0"/>${nodes}</svg><ol class="lesson-visual-steps" aria-label="${esc(visual.alt)}">${steps}</ol><figcaption>${esc(visual.caption)}</figcaption></figure>`;
 }

@@ -1272,7 +1272,23 @@ body::before { content:""; position:fixed; inset:0; z-index:0; pointer-events:no
 @media(hover:none) { .studio-hero-drawing:hover { transform:none; } }
 @media(prefers-reduced-motion:reduce) { .studio-hero-drawing,.studio-three-canvas,.studio-fallback-drawing { transition:none!important; } }
 
-@media(max-width:600px){.lesson-visual{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;padding:0 0 8px;scrollbar-color:#547a91 #132238}.lesson-visual svg{width:940px;max-width:none}.lesson-visual figcaption{color:#c3d8e8;font-size:12px;line-height:1.65}.lesson-visual::-webkit-scrollbar{height:6px}.lesson-visual::-webkit-scrollbar-thumb{background:#547a91;border-radius:6px}}
+.lesson-visual-steps { display:none; }
+.mentor-lesson-ask { margin:14px 0 18px; min-height:44px; }
+.mentor-lesson-context { margin:0 0 16px; padding:14px 16px; border-left:3px solid #58e0eb; background:#14283b; color:#e5f4ff; }
+.mentor-lesson-context p { margin:5px 0 0; color:#c3d8e8; }
+.mentor-lesson-context .source-link { display:inline-flex; align-items:center; min-height:44px; padding:2px 0; }
+.mentor-clear { min-height:44px; }
+@media(max-width:600px) {
+  .lesson-visual { max-width:100%; overflow:visible; padding:0 0 8px; }
+  .lesson-visual .lesson-visual-diagram { display:none; }
+  .lesson-visual-steps { list-style:none; display:grid; gap:8px; margin:0; padding:0; }
+  .lesson-visual-steps li { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:12px; padding:12px; border:1px solid #34506a; border-radius:9px; background:#15273a; color:#e5f4ff; }
+  .lesson-visual-steps li div { display:grid; gap:2px; }
+  .lesson-visual-steps li div span { color:#bad1e3; font-size:13px; }
+  .lesson-step-ordinal { color:#7ce5ee; font-size:12px; font-weight:750; font-variant-numeric:tabular-nums; }
+  .lesson-visual figcaption { color:#c3d8e8; font-size:12px; line-height:1.65; }
+}
+
 
 /* Expediente de compra: tablero de estudio oscuro, limitado a Inicio. */
 .field-notebook { --folio-bg:#081321; --folio-panel:#142238; --folio-text:#e5f4ff; --folio-muted:#a9c2d8; --folio-rule:#2b425c; --folio-accent:#58e0eb; }
@@ -1499,3 +1515,9 @@ body::before { content:""; position:fixed; inset:0; z-index:0; pointer-events:no
 .olivo-evidence-mark[aria-pressed="true"] { border-color:#8ceef3; background:#203b54; color:#e5f4ff; }
 .olivo-contrast-result:not(:empty) { margin:0 0 12px; padding:7px 11px; border-left:2px solid #58e0eb; background:#142238; color:#e5f4ff; }
 .olivo-contrast-result p { margin:0; }
+
+/* Herramientas: distinguir borrador personal del ejercicio. */
+.tool-draft-note { margin:0 0 14px; color:#bcd7eb; font-size:13px; line-height:1.5; }
+.glossary-ask { min-height:44px; }
+.tool-own-title { margin:18px 0 10px; color:#e5f4ff; }
+.chat-composer .mentor-lesson-context { grid-column:1/-1; width:100%; }

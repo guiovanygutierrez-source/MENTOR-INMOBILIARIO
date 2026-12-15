@@ -209,7 +209,7 @@ const ACTIVIDADES_ACADEMICAS = {
   },
   "4": {
     "titulo": "Dos anuncios, dos clasificaciones",
-    "intro": "El apartamento de práctica es usado y se puede visitar; el anuncio dice «VIS». Lirio está sobre planos y su folleto dice «VIP». No tienes respaldo documental de la categoría de ninguno.",
+    "intro": "El apartamento de práctica es usado y se puede visitar; el anuncio dice «VIS». El Proyecto B (ficticio) está sobre planos y su folleto dice «VIP». No tienes respaldo documental de la categoría de ninguno.",
     "pasos": [
       {
         "id": "clasificar",
@@ -217,19 +217,19 @@ const ACTIVIDADES_ACADEMICAS = {
         "opciones": [
           {
             "id": "a",
-            "texto": "Apartamento usado, No VIS porque es usado; Lirio, VIP porque es nuevo.",
+            "texto": "Apartamento usado, No VIS porque es usado; Proyecto B, VIP porque es nuevo.",
             "correcta": false,
             "feedback": "La fase y la categoría normativa son criterios distintos."
           },
           {
             "id": "b",
-            "texto": "Apartamento usado, VIS anunciada; Lirio, sobre planos, VIP anunciada. Deja ambas categorías por verificar.",
+            "texto": "Apartamento usado, VIS anunciada; Proyecto B, sobre planos, VIP anunciada. Deja ambas categorías por verificar.",
             "correcta": true,
             "feedback": "Correcto. Pide soporte de categoría y revisa la norma, municipio, tope y excepción aplicables. La publicidad no basta."
           },
           {
             "id": "c",
-            "texto": "Lirio, VIP con subsidio automático; apartamento usado, descartado por ser usado.",
+            "texto": "Proyecto B, VIP con subsidio automático; apartamento usado, descartado por ser usado.",
             "correcta": false,
             "feedback": "Ni el folleto ni la categoría garantizan una ayuda; cada programa tiene reglas de elegibilidad."
           }
@@ -253,7 +253,7 @@ const ACTIVIDADES_ACADEMICAS = {
           },
           {
             "id": "c",
-            "texto": "En el apartamento de práctica, inspecciona la unidad y sus costos; en Lirio, contrasta planos, especificaciones y condiciones de entrega por escrito.",
+            "texto": "En el apartamento de práctica, inspecciona la unidad y sus costos; en el Proyecto B, contrasta planos, especificaciones y condiciones de entrega por escrito.",
             "correcta": true,
             "feedback": "Correcto. La fase define qué puedes comprobar hoy y qué debes pedir por escrito."
           }
@@ -270,7 +270,7 @@ const ACTIVIDADES_ACADEMICAS = {
         },
         {
           "id": "lirio",
-          "etiqueta": "Lirio: fase, categoría anunciada y evidencia pendiente",
+          "etiqueta": "Proyecto B: fase, categoría anunciada y evidencia pendiente",
           "placeholder": "Ej.: sobre planos / VIP anunciada / planos, especificaciones y entrega"
         }
       ]
